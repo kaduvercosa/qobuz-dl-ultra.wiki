@@ -23,14 +23,15 @@ pip install “qobuz-dl-ultra[all]”
 ```
 
 | Extra | Instala | Habilita |
-|—|—|—|
+|---|---|---|
 | `speed` | `rapidfuzz`, `brotli` | comparação de nomes mais rápida; descompressão Brotli |
 | `covers` | `Pillow` | recompactar capa acima do limite de 16 MB do FLAC |
-| `watch` | `watchdog` | `—watch` |
-| `duplicates` | `pyacoustid` | `—find-duplicates` por impressão digital acústica |
+| `watch` | `watchdog` | `--watch` |
+| `duplicates` | `pyacoustid` | `--find-duplicates` por impressão digital acústica |
 | `genius` | `lyricsgenius` | letras no Genius quando o Qobuz não tem |
-| `all` | todos acima | — |
+| `all` | todos acima | - |
 | `dev` | `pytest`, `pytest-asyncio`, `pytest-httpx`, `ruff` | rodar a suíte de testes |
+
 
 Ou combine só o que quiser: `pip install “qobuz-dl-ultra[speed,covers]”`.
 
@@ -78,9 +79,10 @@ winget install ffmpeg
 ```
 
 | Binário | Usado por | Sem ele |
-|—|—|—|
-| `ffmpeg` | `—verify-download`, remux | a verificação de integridade é pulada com aviso; o download continua |
-| `fpcalc` | `—find-duplicates` | cai para comparação por metadados |
+|---|---|---|
+| `ffmpeg` | `--verify-download`, remux | a verificação de integridade é pulada com aviso; o download continua |
+| `fpcalc` | `--find-duplicates` | cai para comparação por metadados |
+
 
 Os dois são **verificados uma vez na inicialização**. Antes não eram, e a consequência era ruim de diagnosticar: a falta do `ffmpeg` só aparecia como `FileNotFoundError` dentro da verificação de integridade, que roda **por arquivo** — um álbum de 14 faixas gerava 14 mensagens de falha que pareciam 14 arquivos corrompidos, quando o problema era um só e era de instalação.
 
