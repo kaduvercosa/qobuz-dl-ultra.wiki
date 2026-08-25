@@ -1,4 +1,4 @@
-# qobuz-dl-ultra
+# 𝗤𝗢𝗕𝗨𝗭-𝗗𝗟 𝗨𝗟𝗧𝗥𝗔
 
 Downloader de linha de comando para o Qobuz focado em áudio **lossless e Hi-Res**, com metadados de qualidade de arquivista: ReplayGain, campos clássicos, ISRC, UPC, MBIDs do MusicBrainz, letras sincronizadas com tradução bilíngue e encartes digitais.
 
@@ -15,18 +15,19 @@ O pacote instala dois comandos equivalentes: `qobuz-dl` e o atalho `qdl`.
 ## Por onde começar
 
 | Se você quer… | Vá para |
-|—|—|
-| instalar e configurar | [[Instalação]] → [[Configuração]] |
-| entender os comandos | [[Comandos]] |
-| controlar nomes de pastas e arquivos | [[Qualidade e Formatação]] |
-| ajustar tags e metadados | [[Metadados e Tags]] |
-| letras sincronizadas e tradução | [[Letras e Tradução]] |
-| cuidar de uma biblioteca grande | [[Manutenção da Biblioteca]] |
-| deixar a saída limpa (ou usar em cron) | [[Saída no Terminal]] → [[Automação]] |
-| entender o código | [[Arquitetura]] |
-| resolver um problema | [[Solução de Problemas]] |
-| copiar e colar algo que funcione | [[Receitas]] |
-| contribuir ou rodar os testes | [[Desenvolvimento]] |
+|---|---|
+| Instalar e configurar | [[Instalação]] → [[Configuração]] |
+| Entender os comandos | [[Comandos]] |
+| Controlar nomes de pastas e arquivos | [[Qualidade e Formatação]] |
+| Ajustar tags e metadados | [[Metadados e Tags]] |
+| Letras sincronizadas e tradução | [[Letras e Tradução]] |
+| Cuidar de uma biblioteca grande | [[Manutenção da Biblioteca]] |
+| Deixar a saída limpa (ou usar em cron) | [[Saída no Terminal]] → [[Automação]] |
+| Entender o código | [[Arquitetura]] |
+| Resolver um problema | [[Solução de Problemas]] |
+| Copiar e colar algo que funcione | [[Receitas]] |
+| Contribuir ou rodar os testes | [[Desenvolvimento]] |
+
 
 ## O que diferencia este projeto
 
@@ -45,10 +46,9 @@ O pacote instala dois comandos equivalentes: `qobuz-dl` e o atalho `qdl`.
 Duas funcionalidades dependem de binários do sistema. Ambas são **verificadas uma vez na inicialização**, com aviso acionável quando faltam:
 
 | Binário | Necessário para |
-|—|—|
-| `ffmpeg` | `—verify-download` e operações de remux |
-| `fpcalc` (Chromaprint) | `—find-duplicates` no modo acústico |
+|---|---|
+| `ffmpeg` | `--verify-download` e operações de remux |
+| `fpcalc` (Chromaprint) | `--find-duplicates` no modo acústico |
 
-—
 
 Esta wiki documenta a versão **2.4.8.2**. Conteúdo extraído do código-fonte, não de documentação legada.
