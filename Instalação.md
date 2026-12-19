@@ -40,15 +40,7 @@ Exemplo: `python -m pip install "qobuz-dl-ultra[covers,watch]"`. O FFmpeg é nec
 
 ## Docker
 
-A imagem inclui Python, FFmpeg e os extras. Use os arquivos Compose do projeto para manter configuração e downloads em pastas montadas:
-
-```bash
-git clone https://github.com/kaduvercosa/qobuz-dl-ultra.git
-cd qobuz-dl-ultra
-docker compose run --rm qobuz-dl dl "https://play.qobuz.com/album/..."
-```
-
-Na primeira execução, o assistente pede as opções de configuração. O Compose monta `./config` e `./musicas`; dentro do container, a biblioteca fica em `/home/qobuz/QobuzDownloads`. Em NAS, confira permissões da pasta e, se aplicável, as opções do SELinux. O guia do [README sobre Docker](https://github.com/kaduvercosa/qobuz-dl-ultra#opção-c-uso-com-docker) cobre montagem, permissões e backup.
+A imagem inclui Python, FFmpeg e extras opcionais. O guia da wiki [[Docker]] cobre requisitos do Engine/Compose, primeira execução interativa, volumes `config` e `musicas`, uso diário, permissões de NAS e proteção do token. O início é `docker compose run --rm qobuz-dl dl "URL"` na pasta do `docker-compose.yml`.
 
 ## Atualizar
 

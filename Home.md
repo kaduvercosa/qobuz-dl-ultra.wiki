@@ -15,11 +15,14 @@ Veja [[Instalação]] para PyPI, código-fonte, Docker e extras. [[Primeiros pas
 ## Recursos documentados
 
 - Downloads de álbuns, faixas, artistas e playlists; busca interativa, processamento em lote, fila e filtros. Consulte [[Comandos]].
+- O mapa das funcionalidades do projeto, agrupadas por fluxo de uso, está em [[Recursos]].
 - Configuração de qualidade, formatos de nomes, contas, proxy, rede e segurança em [[Configuração]].
+- Variáveis de pastas e faixas, regras e exemplos de templates em [[Templates]].
 - Tags, letras sincronizadas e traduções, capas verificadas e ferramentas retroativas: [[Tags e capas]] e [[Letras]].
 - Catálogo local, scan, favoritos, organização, duplicatas e recuperação: [[Biblioteca]].
 - Instalação no iPhone/iPad, escolha da pasta, iCloud e Atalhos: [[iOS e a-Shell]].
-- Integrações, importação/exportação de playlists, notificações, hooks e ferramentas adicionais: [[Comandos]].
+- Integrações, importação/exportação de playlists, notificações e automações: [[Comandos]] e [[Eventos e hooks]].
+- Guia Docker com requisitos, volumes persistentes, primeira execução e credenciais: [[Docker]].
 - Diagnóstico e problemas comuns: [[Solução de problemas]].
 - Ambiente de desenvolvimento e testes: [[Desenvolvimento]].
 

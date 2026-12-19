@@ -54,7 +54,7 @@ qobuz-dl dl "<URL da discografia>" --blacklist blacklist.txt
 
 ## Saída e integração
 
-`--progress-json` escreve eventos de progresso em JSON por linha; `--events ARQUIVO` grava eventos para integrações. `--on-complete`, `--on-error` e `--on-finish` executam comandos de shell. `--webhook`, `--ntfy` e `--rescan` integram notificações ou servidores de música. Consulte [`docs/EVENTOS_E_HOOKS.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/EVENTOS_E_HOOKS.md) para formato, credenciais e limites; no a-Shell, comandos `--on-*` não rodam, pois o sistema não cria processos.
+`--progress-json` escreve eventos de progresso em JSON por linha; `--events` grava eventos para integrações. `--on-complete`, `--on-error` e `--on-finish` executam comandos de shell. `--webhook`, `--ntfy` e `--rescan` integram notificações ou servidores de música. O esquema, credenciais e limites estão em [[Eventos e hooks]]; no a-Shell, comandos `--on-*` não rodam, pois o sistema não cria processos.
 
 `--atalho` produz andamento para **Execute Long Command** do a-Shell; `--atalho-json` acrescenta uma linha JSON ao resumo e exige o primeiro modo. Veja [[iOS e a-Shell]].
 
@@ -79,7 +79,7 @@ Outros comandos incluem `import-playlist`, `export-playlist`, `stats`, `doctor`,
 
 ## Formatação de nomes e tags
 
-`-ff`/`--folder-format` define pastas; `-tf`/`--track-format` define nomes de arquivos. As variáveis válidas dependem do modelo. Consulte [`docs/TEMPLATES.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/TEMPLATES.md). Opções de metadados incluem `--multi-tags`, `--with-credits`, `--booklet-only`, `--no-lrc-files`, `--no-embed-lyrics`, `--no-replaygain-tag`, `--musicbrainz`, `--og-cover` e `--no-cover`; cada `--no-…-tag` desativa a tag correspondente. As opções do arquivo e de download são detalhadas em [[Configuração]], [[Tags e capas]] e [[Letras]].
+`-ff`/`--folder-format` define pastas; `-tf`/`--track-format` define nomes de arquivos. As variáveis válidas dependem do modelo. Consulte [[Templates]] para a lista completa e exemplos. Opções de metadados incluem `--multi-tags`, `--with-credits`, `--booklet-only`, `--no-lrc-files`, `--no-embed-lyrics`, `--no-replaygain-tag`, `--musicbrainz`, `--og-cover` e `--no-cover`; cada `--no-…-tag` desativa a tag correspondente. As opções do arquivo e de download são detalhadas em [[Configuração]], [[Tags e capas]] e [[Letras]].
 
 ## Importar e exportar playlists
 
@@ -97,3 +97,21 @@ qobuz-dl export-playlist "<URL de playlist Qobuz>" --output mix.ultra.json
 ## Modo interativo
 
 A busca `qobuz-dl search` abre um seletor; Espaço marca resultados. `--ui` controla a densidade e `--layout`/`interactive_layout` define tabela, cartões ou compacto. Veja [`docs/MODO_INTERATIVO.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/MODO_INTERATIVO.md).
+
+O projeto também processa links de playlists do Last.fm em listas de `dl`, usando correspondência aproximada para localizar lançamentos no Qobuz. Itens concluídos ficam marcados `[DONE]` para retomar lotes interrompidos. Os formatos TXT/CSV/JSON e as demais fontes públicas aceitas por `import-playlist` estão descritos acima.
+
+## Flags globais e códigos de saída
+
+As flags globais podem ser usadas antes do comando; as opções de saída também podem ser usadas depois dele. `--version` mostra a versão; `-r`/`--reset` abre a configuração; `-p`/`--purge` apaga o banco local de IDs; `--sync-db`, `--watch` e `--find-duplicates` iniciam as operações correspondentes. `-sc`/`--show-config` exibe a configuração com credenciais mascaradas.
+
+`--perfil NOME`/`--profile NOME` seleciona um perfil isolado; `--proxy URL` define o proxy. Para saída e diagnóstico use `-v`/`--verbose`, `--quiet`, `--no-color` e `--log-level`. `--ui` controla densidade e `--layout`/`--interactive-layout` define o seletor. `qobuz-dl completion bash|zsh|fish` gera autocompletar. A ajuda completa da versão instalada é `qobuz-dl <comando> -h`.
+
+| Código | Significado |
+|---:|---|
+| `0` | comando concluído sem erro |
+| `1` | falha geral ou parcial; alguns comandos usam `1` para falha específica, como `doctor` com verificações FAIL |
+| `2` | uso incorreto, argumento obrigatório ausente ou ação inválida |
+| `10` | `update --check` encontrou versão mais nova; é um resultado de verificação |
+| `130` | comando interrompido por Ctrl+C |
+
+Alguns comandos definem condições próprias. `fila baixar` retorna `1` quando algum link falha ou a fila está ocupada; `doctor` retorna `1` se uma verificação falhar. Consulte `qobuz-dl <comando> -h` para o contrato da versão instalada e [`docs/COMANDOS.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/COMANDOS.md) para a referência gerada do parser.

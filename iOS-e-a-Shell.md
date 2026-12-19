@@ -76,3 +76,22 @@ Depois, inicie o download no a-Shell com `qobuz-dl fila baixar`, ou com um Execu
 - Os hooks que executam shell (`--on-complete`, `--on-error`, `--on-finish`) não rodam no a-Shell. `--events`, `--webhook`, `--ntfy` e `--rescan` não dependem da criação desse processo e são as integrações descritas como funcionais no iOS.
 - Bibliotecas opcionais com dependências compiladas podem não instalar ou funcionar. Não instale extras às cegas; consulte `doctor`.
 - O iCloud depende de o diretório estar acessível e gravável no aparelho. Se não estiver, o aviso identifica o motivo e o download usa o default local apenas naquela operação; confira o caminho efetivo antes de procurar os arquivos. A sincronização para a nuvem continua sob controle do iOS.
+
+## Fluxo completo com o app Atalhos
+
+O fluxo recomendado separa a adição rápida de links do comando de longa duração. Assim o Atalho pode receber links do compartilhamento do iOS e deixar a-Shell baixar a fila em primeiro plano.
+
+1. Instale o a-Shell, instale `qobuz-dl-ultra` dentro dele, rode `qobuz-dl doctor` e faça login. A configuração, token, fila e biblioteca são locais a este a-Shell/perfil.
+2. Crie um Atalho de **adicionar link** e habilite-o na folha de compartilhamento. Receba a entrada do Atalho como URL/texto e adicione uma ação a-Shell **Execute Command** em modo **In App**. Use `python3 -m qobuz_dl.fila adicionar "LINK"`, substituindo `LINK` pela entrada recebida. Mostre o resultado da ação com **Show Result** ou **Show Notification**. O retorno indica se o link foi aceito e se já existe um download em andamento.
+3. Crie um Atalho separado para baixar. Adicione a ação **Execute Long Command** do a-Shell com:
+
+   ```bash
+   qobuz-dl dl --atalho @fila
+   ```
+
+   Depois da ação, mostre a saída com **Show Notification** ou **Show Result**. A fila é processada até esvaziar; links com falha ficam registrados e podem voltar à fila.
+4. Abra o a-Shell e mantenha-o em primeiro plano durante o download. O banner mostra fase, álbum e faixa, e o resultado final apresenta totais e falhas. O suporte ao comando `progress` é necessário para o banner. Em iPad sem título do banner, consulte `python3 -m qobuz_dl.fila listar` com **Execute Command** para ver o item ativo.
+
+Para baixar sem fila, um Long Command pode executar `qobuz-dl dl --atalho "URL"`; para uma lista finita use um único comando com vários links. O iOS executa um Long Command por vez. O botão de parar atua entre comandos, não no meio de uma lista já iniciada. Separe os links em ações distintas se precisar parar entre lançamentos. `--atalho-json` acrescenta um resumo JSON para lógica do Atalho e só pode ser usado junto com `--atalho`.
+
+Gerencie a fila pelo a-Shell com `qobuz-dl fila`, `fila adicionar`, `fila listar`, `fila repetir`, `fila limpar` e `fila baixar`. `python3 -m qobuz_dl.fila` oferece as mesmas ações e é útil dentro dos Atalhos. Um único consumidor processa a fila por vez; se um download estiver rodando, links adicionados entram para processamento. Se houver falha, `fila repetir` devolve links pendentes de nova tentativa. Para fluxos avançados, fila sob download ativo, watchdog e limitações do banner, veja [`docs/IOS_ATALHO.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/IOS_ATALHO.md).

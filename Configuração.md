@@ -54,7 +54,7 @@ folder_format = {release_type}/{album_artist} - {album_title} ({year}) [{quality
 track_format = {track_number}. {track_title_base} {explicit}
 ```
 
-Esses identificadores são ilustrativos; valide o conjunto disponível com `qobuz-dl dl -h` ou consulte [`docs/TEMPLATES.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/TEMPLATES.md). A biblioteca existente pode ser renomeada com `organize`; veja [[Biblioteca]].
+Esses identificadores são ilustrativos; a lista completa por tipo de modelo, as regras de sintaxe e receitas estão em [[Templates]]. A ajuda do comando também mostra as chaves aceitas. A biblioteca existente pode ser renomeada com `organize`; veja [[Biblioteca]].
 
 ## Vários perfis
 

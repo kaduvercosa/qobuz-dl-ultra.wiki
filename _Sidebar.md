@@ -2,13 +2,17 @@
 
 * [[Home]]
 * [[Instalação]]
+* [[Docker]]
 * [[Primeiros passos]]
+* [[Recursos]]
 * [[Comandos]]
 * [[Configuração]]
+* [[Templates]]
 * [[Letras]]
 * [[Tags e capas]]
 * [[Biblioteca]]
 * [[iOS e a-Shell]]
+* [[Eventos e hooks]]
 * [[Solução de problemas]]
 * [[Desenvolvimento]]
 

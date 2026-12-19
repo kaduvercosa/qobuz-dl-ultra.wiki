@@ -44,6 +44,8 @@ A ação `Execute Long Command` requer a-Shell e suporte ao comando `progress` p
 
 ## Docker
 
+Para instalar e configurar os volumes desde o início, veja [[Docker]].
+
 | Sintoma | Resolução |
 |---|---|
 | Sem permissão de gravação em `config` ou `musicas` | Use o Compose do projeto e verifique o UID do container e as permissões das pastas montadas. |
