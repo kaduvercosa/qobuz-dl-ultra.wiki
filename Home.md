@@ -1,47 +1,33 @@
 # qobuz-dl-ultra
 
-Baixe e organize música **Lossless e Hi-Res do Qobuz** direto do terminal: no PC, num servidor/NAS (Docker) e até no iPhone/iPad, pelo a-Shell.
+Ferramenta de linha de comando para baixar e organizar áudio do Qobuz em MP3 320 ou FLAC Lossless e Hi-Res. Funciona em computadores, servidores/NAS e, com limitações próprias do iOS, no a-Shell. É necessária uma assinatura ativa do Qobuz; o projeto é independente e não tem afiliação com o serviço.
 
-> Requer uma **assinatura ativa** do Qobuz. Projeto independente, sem afiliação ao Qobuz.
-
-## Comece em 1 minuto
+## Comece
 
 ```bash
-pip install qobuz-dl-ultra
+python -m pip install qobuz-dl-ultra
 qobuz-dl login
-qobuz-dl dl "<URL de álbum, faixa, artista ou playlist>"
+qobuz-dl dl "<URL do Qobuz>"
 ```
 
-## O que ele faz
+Veja [[Instalação]] para PyPI, código-fonte, Docker e extras. [[Primeiros passos]] explica autenticação e configuração inicial.
 
-- **Qualidade real:** FLAC Lossless/Hi-Res, mostrando sempre a qualidade de fato de cada faixa, nunca o teto configurado.
-- **Tags completas:** créditos, campos multivalorados (`--multi-tags`), ReplayGain, IDs do MusicBrainz (opcional) e preservação do que já existe no arquivo.
-- **Letras sincronizadas:** `.lrc` e embutidas, com cascata de provedores, tradução e pausas `♪ ♪ ♪`.
-- **Capa Apple HQ** com prova de identidade por UPC/ISRC.
-- **Download resiliente:** retomada inteligente, arquivo `.part`, pastas `[IN PROGRESS]`/`[INCOMPLETE]`.
-- **Biblioteca:** catálogo local (`library.db`), `scan`, sync de favoritos, revisão e duplicatas.
-- **Modo interativo**, fila de links, Atalhos do iOS, hooks (webhook, ntfy, Plex/Jellyfin/Navidrome).
+## Recursos documentados
 
-## Páginas da Wiki
+- Downloads de álbuns, faixas, artistas e playlists; busca interativa, processamento em lote, fila e filtros. Consulte [[Comandos]].
+- Configuração de qualidade, formatos de nomes, contas, proxy, rede e segurança em [[Configuração]].
+- Tags, letras sincronizadas e traduções, capas verificadas e ferramentas retroativas: [[Tags e capas]] e [[Letras]].
+- Catálogo local, scan, favoritos, organização, duplicatas e recuperação: [[Biblioteca]].
+- Instalação no iPhone/iPad, escolha da pasta, iCloud e Atalhos: [[iOS e a-Shell]].
+- Diagnóstico e problemas comuns: [[Solução de problemas]].
+- Ambiente de desenvolvimento e testes: [[Desenvolvimento]].
 
-| Página | Para quê |
-|---|---|
-| [[Instalação]] | PyPI, código-fonte, Docker e extras |
-| [[Primeiros passos]] | Login, assistente de configuração e primeiros downloads |
-| [[Comandos]] | Visão geral dos comandos e das flags mais usadas |
-| [[Configuração]] | `config.ini`, perfis, proxy, variáveis de ambiente e nomes de pasta |
-| [[Letras]] | Provedores, tradução, pausas e letras retroativas |
-| [[Tags e capas]] | Metadados, multi-tags, capa Apple HQ, ReplayGain e MusicBrainz |
-| [[Biblioteca]] | Catálogo local, scan, favoritos e retomada |
-| [[iOS e a-Shell]] | iPhone/iPad, Atalhos e fila de links |
-| [[Solução de problemas]] | Erros comuns e como resolver |
-| [[Desenvolvimento]] | Rodar os testes e contribuir |
+## Limites importantes
 
-## Projetos irmãos
+Downloads exigem login e acesso à rede. Opções que dependem de FFmpeg, Pillow, `fpcalc` ou extras Python só funcionam quando os requisitos correspondentes estão instalados. O iOS pode suspender a-Shell em segundo plano; o app não mantém downloads longos ativo fora das restrições do sistema. Os Atalhos e caminhos externos não sincronizam automaticamente a configuração ou credenciais entre dispositivos.
 
-- [tidal-dl-ultra](https://github.com/kaduvercosa/tidal-dl-ultra): o mesmo conceito para o Tidal.
-- [ultra-core](https://github.com/kaduvercosa/ultra-core): o núcleo compartilhado (letras, tags, biblioteca, terminal) usado pelos dois.
+## Projetos relacionados
 
-Uma biblioteca que mistura Qobuz e Tidal funciona nos dois programas.
-
-Documentação completa dos comandos: [`docs/COMANDOS.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/COMANDOS.md). Versão em inglês do README: [`README.en.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/README.en.md).
+- [Repositório do qobuz-dl-ultra](https://github.com/kaduvercosa/qobuz-dl-ultra)
+- [tidal-dl-ultra](https://github.com/kaduvercosa/tidal-dl-ultra), projeto irmão
+- [ultra-core](https://github.com/kaduvercosa/ultra-core), núcleo compartilhado

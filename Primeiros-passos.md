@@ -1,46 +1,58 @@
 # Primeiros passos
 
-## 1. Entrar na conta
+## Instalar e autenticar
+
+Instale pelo [[Instalação|guia de instalação]] e autentique a sua conta:
 
 ```bash
-qobuz-dl login            # entra pelo navegador (OAuth)
-qobuz-dl login --manual   # cola o token do Web Player
-qobuz-dl user             # mostra a conta
-qobuz-dl logout           # apaga o login salvo neste aparelho
+qobuz-dl login                    # inicia OAuth
+qobuz-dl auth --oauth             # inicia OAuth explicitamente
+qobuz-dl auth --oauth-no-browser  # autoriza no navegador e cola a URL de retorno
+qobuz-dl login --manual           # fluxo manual com token do Web Player
+qobuz-dl user                     # mostra a conta autenticada
+qobuz-dl logout                   # remove a autenticação salva neste perfil
 ```
 
-O token fica no Keyring do sistema ou, com `disable_keyring = true` (padrão no a-Shell), em `credentials.json` com permissão `0600`. Nunca compartilhe esse arquivo.
+O fluxo OAuth pode abrir o navegador e receber o retorno local. Em servidor sem navegador, `--oauth-no-browser` pede que você cole a URL de retorno. Para o método manual, o assistente pede o token do Web Player; ele pode ser localizado no armazenamento local do site `play.qobuz.com`. O token é credencial: não o publique nem o envie em relatórios. Mais detalhes em [`docs/AUTH_OAUTH.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/AUTH_OAUTH.md).
 
-### Como obter o token manualmente
+Credenciais são guardadas no Keyring quando disponível. Com `disable_keyring = true` — padrão no a-Shell — o token vai para `credentials.json`, com permissão restrita `0600`, ao lado da configuração. O token não deve ser copiado junto com `config.ini` sem considerar essa credencial separada. Veja [[Configuração]].
 
-1. Abra o [Qobuz Web Player](https://play.qobuz.com) e faça login.
-2. Pressione `F12` e abra **Application** (Chrome/Edge) ou **Storage** (Firefox).
-3. Em **Local Storage** > `https://play.qobuz.com`, abra a chave `localuser`.
-4. Copie a string `token`.
-5. Rode `qobuz-dl -r` e escolha o método Auth Token.
+## Configurar a pasta e as opções
 
-## 2. Assistente de configuração
+Na primeira execução, o assistente configura conta, pasta, qualidade, modelos de nomes e preferências. Para reiniciá-lo, use `qobuz-dl -r`. O caminho da configuração é mostrado por `qobuz-dl config path`; `qobuz-dl config preferencias` abre o menu guiado, e `qobuz-dl doctor` verifica ambiente, bancos e pasta.
 
-Na primeira vez que você baixa algo sem `config.ini`, o assistente abre sozinho. São 6 etapas: cor de destaque, login, pasta de download, qualidade, nomes de pasta/arquivo e preferências, com resumo no fim. Enter aceita o valor sugerido. Para refazer: `qobuz-dl -r`.
-
-## 3. Primeiros downloads
+## Baixar
 
 ```bash
-qobuz-dl dl "https://play.qobuz.com/album/..."      # álbum
-qobuz-dl dl "https://play.qobuz.com/artist/..."     # discografia
-qobuz-dl dl "https://play.qobuz.com/playlist/..."   # playlist
-qobuz-dl dl list.txt                                # lista de URLs (uma por linha)
-qobuz-dl dl "URL" --dry-run                         # só simula
+qobuz-dl dl "https://play.qobuz.com/album/..."
+qobuz-dl dl "https://play.qobuz.com/track/..."
+qobuz-dl dl "https://play.qobuz.com/artist/..."
+qobuz-dl dl "https://play.qobuz.com/playlist/..."
+qobuz-dl dl lista.txt                  # uma URL por linha
+qobuz-dl dl "<URL>" --dry-run          # simula sem gravar
 ```
 
-Com `list.txt`, cada lançamento concluído ganha `[DONE]` ao lado da URL. Se você interromper (`Ctrl+C`) e rodar de novo, ele pula o que já terminou.
+O comando `dl` recebe links do Qobuz ou arquivo de URLs. Em listas processadas, as entradas concluídas são marcadas `[DONE]`; numa nova execução, as concluídas são ignoradas. O status por álbum e a recuperação de faixas estão em [[Biblioteca]].
 
-## 4. Conferir o ambiente
+## Fila de links
+
+A fila pode ser alimentada por Atalhos e processada depois no terminal:
 
 ```bash
-qobuz-dl doctor      # diagnóstico: config, bancos, pasta de downloads (somente leitura)
-qobuz-dl -h          # tela inicial com comandos e início rápido
-qobuz-dl dl -h       # ajuda do comando
+qobuz-dl fila adicionar "<URL>"
+qobuz-dl fila listar
+qobuz-dl fila baixar
+qobuz-dl fila repetir
 ```
 
-Próximo passo: [[Comandos]] e [[Configuração]].
+A fila é local ao perfil e à pasta de configuração. A página [[iOS e a-Shell]] explica o fluxo do Atalho e os casos em que outro processo já está usando a fila.
+
+## Ajuda integrada
+
+```bash
+qobuz-dl -h
+qobuz-dl dl -h
+qobuz-dl doctor
+```
+
+A ajuda por comando reflete as opções aceitas pela versão instalada. Consulte [[Comandos]] para os grupos de comandos e opções mais usados.

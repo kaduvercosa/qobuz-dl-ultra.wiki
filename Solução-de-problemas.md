@@ -1,41 +1,53 @@
 # Solução de problemas
 
-Comece sempre por `qobuz-dl doctor`: ele diagnostica config, bancos e pasta de downloads, sem alterar nada e sem mostrar segredos.
+Comece com `qobuz-dl doctor`. O diagnóstico verifica configuração, bancos, Keyring e pasta. Ele não altera nada sem `--fix`; essa opção aplica apenas correções consideradas seguras, como permissão do `config.ini` e criação da pasta de downloads. `doctor --json` fornece saída para análise automatizada.
 
-## Login e token
+## Login e credenciais
 
-| Sintoma | Causa e solução |
+| Sintoma | O que verificar |
 |---|---|
-| `401 Unauthorized` | token inválido ou expirado. Rode `qobuz-dl login` (ou `qobuz-dl -r`) e entre de novo |
-| Erro de Keyring em servidor, NAS ou WSL | no assistente, desative o Keyring (`disable_keyring = true`): o token vai para `credentials.json` com permissão `0600` |
-| "O config.ini existe, mas sem o token" | arquivo copiado de outra máquina com Keyring. Refaça com `qobuz-dl -r` |
+| `401 Unauthorized` ou token recusado | Rode `qobuz-dl login` para renovar o fluxo OAuth; ou refaça o método manual com `qobuz-dl auth -l`/`qobuz-dl login --manual`. Confirme assinatura e conexão. |
+| Keyring indisponível em NAS, servidor ou WSL | Configure `disable_keyring = true`; o token é armazenado em `credentials.json` com permissão `0600`. |
+| `config.ini` existe, mas o token não | O arquivo de configuração não transporta o token do Keyring. Autentique a conta novamente no dispositivo de destino. |
+| OAuth aguardando retorno | Em máquina sem navegador/callback local, use `qobuz-dl auth --oauth-no-browser`, autorize no navegador e cole a URL completa de retorno. |
+
+Não envie `credentials.json`, token OAuth, URL de callback ou configuração que exponha credenciais. Veja [[Primeiros passos]] e [`docs/AUTH_OAUTH.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/AUTH_OAUTH.md).
+
+## Pasta e arquivos
+
+| Sintoma | Resolução |
+|---|---|
+| Pasta de download sem permissão | Confirme `directory` com `qobuz-dl config get directory`; teste escrita na pasta e revise permissões/montagens. |
+| No a-Shell, `~/...` não grava | Use `~/Documents/...` ou `~/...`; o resolvedor do iOS leva caminhos de home para `Documents`. |
+| `icloud:` não encontra destino | Ative iCloud Drive para a-Shell. Se o caminho instalado for diferente, defina `QOBUZ_DL_ICLOUD` para uma pasta existente. O programa não troca por pasta local automaticamente. |
+| Arquivos não aparecem no iCloud | Confira que o `directory` realmente começa por `icloud:` ou contém o caminho externo escolhido e que o destino está acessível. A sincronização é gerida pelo iOS/iCloud. |
+| Arquivo `.part` ou pasta incompleta | Repita o mesmo download; a pasta e o relatório permitem retomar faixas pendentes. Para limpar temporários abandonados, confira `qobuz-dl cleanup` antes de usar `--apagar`. |
+
+## Downloads e qualidade
+
+- `--dry-run` mostra o que seria processado sem baixar/gravar.
+- Uma faixa indisponível na qualidade pedida pode usar fallback se `allow_quality_fallback` estiver ativado. Use `--no-fallback` para não aceitar nível menor.
+- Use `--delay 1` para sequência com pausa; `--limit-rate 2M` para limitar a banda total.
+- Se uma faixa falhou ou foi pulada, rode `qobuz-dl retry PASTA` para tentar novamente pelo relatório local.
+- `--verify-download` requer FFmpeg. Se o comando não o encontrar, instale a ferramenta do sistema ou não use essa verificação.
+- Use `qobuz-dl inspect arquivo.flac` para conferir formato, tags, capa, letras e informações técnicas.
+
+## Fila e Atalhos
+
+No a-Shell, use `python3 -m qobuz_dl ...` se o comando não estiver no `PATH`. Um Long Command interrompido à força pode deixar a marca de execução ativa por um intervalo; espere cerca de 30 segundos ou encerre o a-Shell e tente de novo. A fila recusa um segundo consumidor enquanto outra execução a processa. Se um link falhou, consulte `qobuz-dl fila listar` e use `qobuz-dl fila repetir`.
+
+A ação `Execute Long Command` requer a-Shell e suporte ao comando `progress` para o banner. Mantenha o app em primeiro plano. Veja [[iOS e a-Shell]].
 
 ## Docker
 
-| Sintoma | Causa e solução |
+| Sintoma | Resolução |
 |---|---|
-| `Sem permissão para gravar em ...` | a pasta do computador não aceita escrita do usuário `qobuz` (UID 1000). Rode `sudo chown -R 1000:1000 config musicas` |
-| "O assistente precisa de um terminal" | o comando rodou sem terminal (`-T`, agendador). Rode uma vez normalmente para configurar |
-| Arquivos não aparecem em `musicas` | pasta de download fora da pasta montada. Rode `docker compose run --rm qobuz-dl doctor` |
-| `permission denied` no Fedora/RHEL | SELinux: acrescente `:z` ao fim das linhas de volume do `docker-compose.yml` |
-| `Cannot connect to the Docker daemon` | o Docker não está rodando |
+| Sem permissão de gravação em `config` ou `musicas` | Use o Compose do projeto e verifique o UID do container e as permissões das pastas montadas. |
+| Assistente exige terminal | Execute uma vez com terminal interativo; comandos sem TTY não podem responder aos prompts iniciais. |
+| Arquivos não aparecem em `musicas` | Confira o destino de `directory` e rode `docker compose run --rm qobuz-dl doctor`. |
+| `permission denied` com SELinux | Configure rótulo de volume adequado, como `:z`, conforme o Compose do projeto. |
+| Docker daemon indisponível | Inicie o serviço Docker e tente de novo. |
 
-Dentro do container a pasta de músicas é sempre `/home/qobuz/QobuzDownloads`. Use esse caminho nos comandos.
+## Relatar um problema
 
-## Downloads
-
-- **Álbum ficou `[INCOMPLETE]`:** rode o mesmo comando de novo; só o que falhou é baixado.
-- **Muitas faixas e medo de bloqueio:** use `--delay 1` (sequencial, com intervalo entre faixas).
-- **Faixa indisponível:** o programa deixa um marcador `<nº>. <título> [INDISPONÍVEL].missing.txt` na pasta, que some quando ela baixa na tentativa seguinte.
-- **Conferir o que há num arquivo:** `qobuz-dl inspect arquivo.flac` mostra tags, capas embutidas, letras e diagnóstico.
-- **Terminal estreito ou celular:** use `--ui compact` ou `--layout cartao`.
-
-## a-Shell
-
-- `login: command not found`: use `python3 -m qobuz_dl ...`.
-- Falha em `dlopen` ou dependência compilada: não instale os extras no a-Shell. Veja [[iOS e a-Shell]].
-- Um Long Command travado deve ser finalizado, senão a fila fica "em andamento" e o próximo `dl @fila` recusa.
-
-## Ainda com problema?
-
-Abra uma [issue](https://github.com/kaduvercosa/qobuz-dl-ultra/issues) com a versão (`pip show qobuz-dl-ultra`), o sistema e a saída do `qobuz-dl doctor`. **Nunca** cole o `config.ini` nem o `credentials.json`: eles guardam o seu token.
+Inclua versão (`qobuz-dl --version`), sistema, comando sem segredos e a saída relevante de `qobuz-dl doctor`. Abra uma [issue no repositório](https://github.com/kaduvercosa/qobuz-dl-ultra/issues). Remova tokens, senhas, URLs assinadas e dados pessoais dos registros.

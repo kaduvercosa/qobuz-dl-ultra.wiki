@@ -1,44 +1,74 @@
 # iOS e a-Shell
 
-O qobuz-dl-ultra roda no iPhone e no iPad pelo [a-Shell](https://holzschu.github.io/a-Shell_iOS/), e dá para disparar downloads por um **Atalho** do iOS.
+o qobuz-dl-ultra pode ser usado no iPhone/iPad pelo terminal do [a-Shell](https://holzschu.github.io/a-Shell_iOS/). Downloads longos precisam permanecer em primeiro plano: o iOS pode suspender o app quando ele fica em segundo plano.
 
-## Instalação no a-Shell
+## Instalar no a-Shell
 
-- Use o que já vem instalado e **não** instale os extras de recursos (podem exigir compilação). O `requirements-dev.txt` só é necessário para rodar testes.
-- Rode `qobuz-dl doctor` para ver o que está disponível.
-- O repositório inclui `requirements-ashell.txt` e `constraints-ashell.txt` para o ambiente do a-Shell.
-- Se o comando `qobuz-dl` não existir no PATH, use `python3 -m qobuz_dl ...`.
-
-## Pastas e permissões
-
-- `directory` com `~/...` é entendido como dentro de `~/Documents` (a raiz do container do app não é gravável). Pasta externa do iCloud/Arquivos fica onde está.
-- `QOBUZ_DL_IOS_HOME` define a pasta base no a-Shell/iOS.
-- Não há Keyring no a-Shell: o token vai para `credentials.json` com permissão `0600`.
-
-## Limitações do iOS
-
-- Os hooks `--on-complete`, `--on-error` e `--on-finish` não rodam (o sistema não cria processos). `--webhook`, `--ntfy`, `--rescan` e `--events` funcionam.
-- Deixe a tela ligada em downloads longos: o iOS suspende apps em segundo plano.
-
-## Baixar por um Atalho
-
-Com `--atalho`, o download roda no **Execute Long Command** do a-Shell e avisa cada etapa no banner do iOS, com resumo final em texto puro para a notificação.
+Instale o pacote no Python do próprio a-Shell e evite extras opcionais que tentem compilar dependências não disponíveis nesse ambiente:
 
 ```bash
-# Execute Long Command
-python3 -m qobuz_dl dl --atalho "LINK"
-
-# Atalho rápido (Execute Command): só adiciona o link à fila
-python3 -m qobuz_dl.fila adicionar "LINK"
+python3 -m pip install qobuz-dl-ultra
+qobuz-dl doctor
 ```
 
-Com a fila, o Atalho só adiciona e você baixa quando quiser, direto no a-Shell:
+Se `qobuz-dl` não estiver no `PATH`, use `python3 -m qobuz_dl <comando>`. O pacote deve ser executado dentro do a-Shell, que fornece bibliotecas do sistema próprias. Não use o extra `all` nem instale `requirements-dev.txt` para uso normal. O arquivo `requirements-ashell.txt` é voltado a instalar o checkout em modo editável com dependências de desenvolvimento/testes; veja [[Desenvolvimento]]. `doctor` informa ferramentas e recursos detectados.
+
+## Selecionar a pasta de downloads
+
+A pasta é escolhida pela opção `directory` do `config.ini` (seção `[qobuz]`) ou pela opção `-d`/`--directory` no download. O assistente pergunta a pasta na configuração inicial. Para alterar depois:
 
 ```bash
-qobuz-dl fila            # lista o que espera, baixa e falhou
-qobuz-dl fila baixar     # o mesmo que: qobuz-dl dl @fila
-qobuz-dl fila repetir    # devolve à fila os que falharam
-qobuz-dl fila limpar     # apaga links
+qobuz-dl config set directory "~/Qobuz Downloads"
+qobuz-dl dl "<URL>" -d "~/Qobuz Downloads"
 ```
 
-Passo a passo completo, com o Compartilhamento do iOS: [`docs/IOS_ATALHO.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/IOS_ATALHO.md).
+### Armazenamento local do a-Shell
+
+No sandbox do a-Shell, `~/...` e caminhos absolutos dentro da raiz do container, fora de `Documents`, são resolvidos para dentro de `~/Documents`. Assim, `~/Qobuz Downloads` vira `~/Documents/Qobuz Downloads`. Um caminho que já aponta para `Documents` permanece nesse local. Caminhos relativos são resolvidos no local de documentos aplicável ao a-Shell; para evitar dúvida, prefira explicitar `~/Documents/...` ou `~/...` no `directory`.
+
+### iCloud Drive do a-Shell
+
+Para escolher a pasta iCloud do a-Shell, defina o diretório com o prefixo curto `icloud:` em vez de copiar o caminho interno inteiro:
+
+```bash
+qobuz-dl config set directory "icloud:Qobuz Downloads"
+qobuz-dl dl "<URL>" -d "icloud:Qobuz Downloads"
+```
+
+O prefixo aceita `icloud:Nome`, `icloud:/Nome` e `~iCloud/Nome`, sem distinção entre maiúsculas e minúsculas. O programa procura a pasta do iCloud Drive vinculada ao a-Shell neste dispositivo. Para uma pasta escolhida/externa em Arquivos, passe o caminho absoluto acessível; se a pasta ainda não existir, o caminho deve ter uma pasta-mãe acessível para que o programa a crie. Caminhos absolutos externos válidos não são convertidos para `Documents`.
+
+Se o caminho detectado não servir para uma instalação personalizada, `QOBUZ_DL_ICLOUD` pode apontar para a pasta-base exata, desde que ela exista:
+
+```bash
+export QOBUZ_DL_ICLOUD="/caminho/real/da/pasta"
+qobuz-dl config set directory "icloud:Qobuz Downloads"
+```
+
+**Sem iCloud disponível:** o uso de `icloud:` falha com mensagem para ativar o iCloud Drive do a-Shell ou configurar `QOBUZ_DL_ICLOUD`. O programa não redireciona silenciosamente para `Documents`. Escolha uma pasta local ou restaure o acesso ao iCloud para prosseguir.
+
+O caminho da biblioteca não muda a localização da configuração, dos bancos ou das credenciais. O catálogo e a fila continuam associados ao perfil/configuração local. O app não sincroniza esses dados automaticamente entre dispositivos; usar a biblioteca no iCloud não copia login, banco ou configuração para outro aparelho. A disponibilidade e sincronização dos próprios arquivos dependem do iCloud Drive e do estado de rede/armazenamento do iOS.
+
+## Atalhos do iOS
+
+Para andamento no banner e resumo final, o Atalho deve usar a ação **Execute Long Command** do a-Shell. A a-Shell precisa fornecer o comando `progress` para a apresentação do banner; sem ele, o banner pode desaparecer, mas o comando ainda pode continuar. A conta, configuração, diretório e fila são os mesmos do a-Shell.
+
+```bash
+python3 -m qobuz_dl dl --atalho "<URL>"
+```
+
+Se o executável estiver no `PATH`, também é possível usar `qobuz-dl dl --atalho ...`. A flag `--atalho-json` acrescenta uma linha JSON ao resumo para automação; não use sem `--atalho`.
+
+Para adicionar um link rapidamente, use a ação **Execute Command** do a-Shell:
+
+```bash
+python3 -m qobuz_dl.fila adicionar "<URL>"
+```
+
+Depois, inicie o download no a-Shell com `qobuz-dl fila baixar`, ou com um Execute Long Command que invoque `qobuz-dl dl --atalho @fila`. A fila fica separada por perfil. Apenas um consumidor da fila pode baixar por vez. Os links falhos podem voltar à fila com `qobuz-dl fila repetir`. Exemplos e limitações detalhadas em [`docs/IOS_ATALHO.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/IOS_ATALHO.md).
+
+## Limites no iOS
+
+- Mantenha o a-Shell em primeiro plano durante downloads longos; iOS pode suspendê-lo em segundo plano.
+- Os hooks que executam shell (`--on-complete`, `--on-error`, `--on-finish`) não rodam no a-Shell. `--events`, `--webhook`, `--ntfy` e `--rescan` não dependem da criação desse processo e são as integrações descritas como funcionais no iOS.
+- Bibliotecas opcionais com dependências compiladas podem não instalar ou funcionar. Não instale extras às cegas; consulte `doctor`.
+- O iCloud depende de o diretório estar acessível no aparelho. Se ficar indisponível, um caminho `icloud:` retorna erro em vez de salvar no local por engano.

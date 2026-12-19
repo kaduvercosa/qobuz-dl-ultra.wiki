@@ -1,43 +1,42 @@
 # Letras
 
-O qobuz-dl-ultra busca letras **sincronizadas** e grava em duas formas: embutidas nas tags (FLAC/MP3/M4A, com o idioma certo no frame USLT) e em arquivos `.lrc` ao lado da faixa. A lógica vem do [ultra-core](https://github.com/kaduvercosa/ultra-core), o mesmo núcleo do tidal-dl-ultra.
+O programa aceita letras sincronizadas e pode salvá-las embutidas nas tags e em arquivos `.lrc`. A busca ocorre ao baixar quando letras estão habilitadas; `--no-lyrics` desativa a busca nessa execução. O comportamento é controlado por `lyrics`, `lyrics_providers`, `lyrics_translation_lang`, `lyrics_word_sync`, `embed_lyrics` e `save_lrc`.
 
-## Provedores
+## Provedores e traduções
 
-O Qobuz é a primeira fonte. Depois entra uma cascata de provedores: LrcRed, BetterLyrics, BiniLyrics, Musixmatch, Unison, LyricsPlus, SimpMusic, LRCLIB, KuGou e Megalobiz. Só letra sincronizada é aceita; letra plana é descartada.
+A cascata inclui Qobuz, LrcRed, BetterLyrics, BiniLyrics, Musixmatch, Unison, LyricsPlus, SimpMusic, LRCLIB, KuGou e Megalobiz. A seleção pode ser restringida com `--provedor`/`--lyrics-provider` ou `lyrics_providers`; fontes aceitas incluem `qobuz`, `lrcred`, `betterlyrics`, `binilyrics`, `lyricsplus`, `simpmusic`, `musixmatch`, `lrclib`, `unison`, `kugou` e `megalobiz`. O programa exige sincronização. Quando uma fonte só oferece texto sem timestamps, não usa essa letra.
 
-- Escolha os provedores com `--provedor` ou a chave `lyrics_providers`.
-- Tradução: `lyrics_translation_lang` define o idioma. As traduções passam por checagens de completude, versão e idioma.
-- `lyrics_word_sync` ativa a sincronia por palavra quando a fonte oferece.
-- `QOBUZ_DL_MXM_TRADUCAO=off` desliga só a tradução do Musixmatch.
-- O HTTP é resiliente: cooldown de erro 429 e orçamento de espera por fonte.
+`lyrics_translation_lang` escolhe o idioma da tradução, com `pt` como padrão do modelo de configuração. Traduções são aproveitadas quando a fonte as fornece sincronizadas e compatíveis; não há tradução automática criada pelo aplicativo. `QOBUZ_DL_MXM_TRADUCAO=off` desliga apenas a consulta de tradução do Musixmatch. SimpMusic só pode ser consultado quando há um YouTube video ID nos metadados. Letras em sincronia por palavra podem ser mantidas com `--lyrics-word-sync`; muitos players mostram apenas a sincronia por linha.
 
 ## Onde gravar
 
-| Opção | Efeito |
+| Opção | Resultado |
 |---|---|
-| `--no-lrc-files` (`no_lrc_files`) | só embutida nas tags, sem `.lrc` externo |
-| `embed_lyrics = false` | só o `.lrc` |
+| `--no-lrc-files` | desliga os arquivos `.lrc` externos |
+| `--no-embed-lyrics` | não embute a letra no arquivo de áudio |
+| `embed_lyrics = false` | mantém apenas a saída externa, se habilitada |
+| `--no-lyrics` | não procura nem injeta letras nesta sessão |
 
-## Pausas instrumentais `♪ ♪ ♪`
+A forma de saída depende da combinação entre busca, gravação externa e incorporação. FLAC, MP3 e M4A são formatos usados pelo pipeline de tags/letras; confira a ajuda para opções da versão instalada.
 
-Em trechos instrumentais longos a letra ganha uma linha `♪ ♪ ♪`, para o player não ficar parado no último verso. O símbolo só entra quando **as duas** condições forem verdadeiras:
+## Pausas instrumentais
 
-1. o Qobuz marcou a pausa na letra (linha vazia entre os versos);
-2. o silêncio real, do fim de um verso ao início do próximo, tem **3 segundos ou mais**.
+A linha `♪ ♪ ♪` pode marcar pausa instrumental longa em letra fornecida pelo Qobuz. Só é inserida quando o Qobuz registra uma linha vazia entre versos e o intervalo real é de pelo menos 3 segundos. Letras de outras fontes não recebem esse marcador automaticamente.
 
-Só a letra vinda do Qobuz recebe o símbolo. As de outros provedores ficam como vieram.
-
-## Letras em arquivos já baixados
+## Completar uma biblioteca existente
 
 ```bash
-qobuz-dl lyrics "PASTA"                       # completa o que falta
-qobuz-dl lyrics --dry-run "PASTA"             # simula
-qobuz-dl lyrics --force "PASTA"               # substitui letras existentes
-qobuz-dl lyrics --refazer-pausas "PASTA"      # refaz só as pausas ♪ de letras antigas do Qobuz
-qobuz-dl lyrics --undo                        # desfaz a última execução
-qobuz-dl lyrics --limit 50 --max-workers 3 "PASTA"
-qobuz-dl watch "PASTA"                        # injeta letras em arquivos novos (extra: watch)
+qobuz-dl lyrics "~/Music"
+qobuz-dl lyrics --dry-run "~/Music"
+qobuz-dl lyrics --force "~/Music"
+qobuz-dl lyrics --limit 50 --max-workers 3 "~/Music"
+qobuz-dl lyrics --refazer-pausas --dry-run "~/Music"
+qobuz-dl lyrics --undo-list
+qobuz-dl lyrics --undo
 ```
 
-Para conferir as pausas de uma faixa sem baixar nada (código-fonte): `python3 -m tests.manual.ver_pausas_qobuz <URL_DA_FAIXA>`.
+`lyrics` procura letras para arquivos existentes, sem baixar o áudio. `--force` substitui letras existentes. `--dry-run` não grava letras, arquivos `.lrc` nem progresso. `--resume` continua uma execução interrompida; `--incremental` pula arquivos processados que não mudaram. As execuções registram progresso e journal para permitir retomar e desfazer. `--undo` restaura o journal mais recente; `--undo-list` lista execuções disponíveis. Se o arquivo foi modificado depois, a reversão normal o preserva e reporta o conflito; `--undo-force` força a restauração.
+
+`--refazer-pausas` é modo separado: corrige marcadores antigos do Qobuz, sem inserir letras ausentes nem substituir as de outros provedores. Ele não combina com `--resume` ou `--incremental`.
+
+Para injetar letras em arquivos novos automaticamente, use `qobuz-dl watch PASTA`; requer o extra `watch`. Veja [[Instalação]].

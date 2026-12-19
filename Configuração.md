@@ -1,77 +1,84 @@
 # Configuração
 
-A configuração fica no `config.ini` (seção `[qobuz]`). Para ver onde ele está: `qobuz-dl config path`.
+O arquivo `config.ini` guarda preferências na seção `[qobuz]`. Para localizar e consultar opções:
 
 ```bash
-qobuz-dl config                       # mostra a configuração atual
-qobuz-dl config preferencias          # menu guiado: revisa e só grava depois de confirmar
-qobuz-dl config get quality           # lê uma chave
-qobuz-dl config set quality 3         # grava, validando
-qobuz-dl -r                           # refaz o assistente do zero
+qobuz-dl config path
+qobuz-dl config
+qobuz-dl config get quality
+qobuz-dl config set quality 6
+qobuz-dl config preferencias
+qobuz-dl config perfis
 ```
 
-Ordem de prioridade: **flag na linha de comando > variável de ambiente > `config.ini` > padrão**. Um modelo comentado está em [`docs/config.example.ini`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/config.example.ini).
+`config set` valida opções e valores conhecidos, conserva comentários existentes e não aceita gravar credenciais. `config reset` recria o arquivo; `config completar` acrescenta as opções padrão ausentes. Um modelo comentado está em [`docs/config.example.ini`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/config.example.ini).
 
-## Chaves mais usadas
+## Precedência e nomes compatíveis
 
-| Chave | Efeito |
+Quando uma opção oferece esses mecanismos, a flag de linha de comando prevalece sobre a variável de ambiente, que prevalece sobre `config.ini`, e depois vem o padrão do programa. A precedência e as variáveis disponíveis podem variar por opção; confira o comentário da chave no modelo ou a ajuda do comando. Os nomes canônicos incluem `quality`, `directory`, `allow_quality_fallback`, `save_lrc`, `lyrics`, `save_cover_file` e `multi_value_tags`. Nomes legados, como `default_quality`, `default_folder`, `no_fallback` e `no_lrc_files`, continuam sendo lidos.
+
+## Opções comuns
+
+| Chave | Função |
 |---|---|
-| `directory` | pasta de download (aceita `~` e caminho absoluto; vazio ou `/` é recusado) |
-| `quality`, `allow_quality_fallback` | qualidade pedida e se pode descer de nível |
-| `folder_format`, `track_format` | modelos de nome de pasta e de arquivo |
-| `save_lrc` / `no_lrc_files`, `lyrics`, `embed_lyrics` | onde gravar as letras |
-| `save_cover_file`, `og_cover` | `cover.jpg` solto e capa Apple HQ |
-| `multi_value_tags`, `artists_with_comma` | tags multivaloradas e nomes com vírgula |
-| `no_replaygain_tag`, `no_credits_tag`, `no_album_url_tag` | desliga tags específicas |
-| `musicbrainz` | grava IDs do MusicBrainz (cerca de 1 s por faixa) |
-| `disable_keyring` | token em `credentials.json` (`0600`) em vez do Keyring |
-| `delay`, `limit_rate`, `proxy`, `blacklist` | cuidado com a conta, banda, rede e filtro |
-| `since_date`, `before_date` | filtro por data de lançamento |
-| `accent_color` | cor de destaque do terminal (`R;G;B`) |
+| `directory` | biblioteca de download; aceita caminho absoluto, `~` e, no a-Shell, os caminhos descritos em [[iOS e a-Shell]] |
+| `quality`, `allow_quality_fallback` | qualidade pedida e comportamento quando não está disponível |
+| `folder_format`, `fallback_folder_format`, `track_format` | modelos de pasta e arquivo; variáveis diferentes para cada um |
+| `multiple_disc_prefix`, `multiple_disc_one_dir`, `multiple_disc_track_format`, `continuous_track_numbers` | organização e numeração multidisco |
+| `lyrics`, `lyrics_providers`, `lyrics_translation_lang`, `lyrics_word_sync`, `embed_lyrics`, `save_lrc` | consulta, idioma e gravação de letras |
+| `save_cover_file`, `embed_art`, `og_cover`, `saved_art_size`, `embedded_art_size` | gravação, fonte e tamanho de capas |
+| `multi_value_tags`, `artists_with_comma`, `musicbrainz` | campos multivalorados, proteção de nomes com vírgulas e IDs MusicBrainz |
+| `max_workers`, `segment_workers`, `download_parts`, `adaptive_workers`, `delay`, `limit_rate` | concorrência e rede |
+| `blacklist` | arquivo de termos para filtrar lançamentos |
+| `since_date`, `before_date` | intervalo de lançamento |
+| `disable_keyring` | guarda o token fora do Keyring, em `credentials.json` com permissão `0600` |
+| `interactive_layout`, `interactive_sort_date`, `interactive_skip_quality` | apresentação e seleção interativas |
+| `proxy` | proxy HTTP(S) ou SOCKS |
 
-Os nomes antigos (`default_quality`, `no_fallback`, `no_lrc_files`, `no_cover`, `default_folder`...) continuam sendo lidos. Os nomes canônicos são os mesmos do tidal-dl-ultra.
+`--no-*` em linha de comando pode prevalecer sobre uma opção de configuração. Formatos, chaves de tags e opções específicas estão em [[Comandos]], [[Tags e capas]] e [[Letras]].
 
-## Nomes de pasta e de arquivo
+## Modelos de nomes
 
-Use `-ff` (pasta) e `-tf` (faixa) ou as chaves `folder_format`/`track_format`. O caractere `/` cria subpastas.
+`-ff`/`--folder-format` e `folder_format` aceitam subpastas com `/`; `-tf`/`--track-format` só nomeia o arquivo. Exemplo:
 
 ```ini
-folder_format = {album_artist} - {album_title_base}{version_tag} {ExplicitFlag}
-track_format  = {track_number} - {track_title} [{isrc}]
+folder_format = {release_type}/{album_artist} - {album_title} ({year}) [{quality_tag}]
+track_format = {track_number}. {track_title_base} {explicit}
 ```
 
-Pasta e arquivo aceitam conjuntos **diferentes** de variáveis. A tabela completa está em [`docs/TEMPLATES.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/TEMPLATES.md).
+Esses identificadores são ilustrativos; valide o conjunto disponível com `qobuz-dl dl -h` ou consulte [`docs/TEMPLATES.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/TEMPLATES.md). A biblioteca existente pode ser renomeada com `organize`; veja [[Biblioteca]].
 
-## Várias contas (perfis)
+## Vários perfis
+
+Cada perfil mantém configuração, credenciais, bancos e fila separados. O diretório de músicas é definido na configuração de cada perfil.
 
 ```bash
-qobuz-dl --perfil trabalho dl "<URL>"   # usa (ou cria) o perfil "trabalho"
-qobuz-dl config perfis                  # lista os perfis
-export QOBUZ_DL_PROFILE=trabalho        # vale para a sessão inteira
+qobuz-dl --perfil trabalho dl "<URL>"
+qobuz-dl config perfis
+export QOBUZ_DL_PROFILE=trabalho
 ```
 
-Cada perfil tem `config.ini`, token, bancos e fila próprios, em `perfis/NOME/`. O nome aceita letras, números, `.`, `_` e `-` (até 32).
-
-## Proxy e limite de banda
-
-```bash
-qobuz-dl --proxy socks5://127.0.0.1:1080 dl "<URL>"   # SOCKS pede: pip install "httpx[socks]"
-qobuz-dl dl --limit-rate 2M "<URL>"                   # soma de todas as faixas em paralelo
-```
+`--profile` é o alias em inglês. Um perfil novo inicia o assistente na primeira utilização.
 
 ## Variáveis de ambiente
 
-| Variável | Para quê |
-|---|---|
-| `QOBUZ_DL_PROFILE` | perfil de conta |
-| `QOBUZ_DL_IOS_HOME` | pasta base no a-Shell/iOS |
-| `QOBUZ_DL_PROXY` | proxy |
-| `QOBUZ_DL_DISABLE_KEYRING` | `1` = token em arquivo; `0` = keyring |
-| `QOBUZ_DL_LIMIT_RATE` | limite de banda |
-| `QOBUZ_DL_BOX` / `QOBUZ_DL_BOX_WIDTH` | desenho e largura das caixas do terminal |
-| `QOBUZ_DL_FILA_DIR` | pasta da fila do Atalho |
-| `QOBUZ_DL_MXM_TRADUCAO`, `QOBUZ_DL_MXM_ISRC` | `off` desliga tradução/ISRC do Musixmatch |
-| `QOBUZ_DL_DISABLE_METADATA_CACHE` | `1` desliga o cache de metadados (12 h) |
-| `CONFIG_DIR` | pasta de configuração (vale nos dois programas) |
+Entre as variáveis documentadas no projeto estão:
 
-A lista completa, com as variáveis de hooks, está no [README](https://github.com/kaduvercosa/qobuz-dl-ultra#-perfis-proxy-limite-de-banda-update-e-autocompletar-novo).
+| Variável | Uso |
+|---|---|
+| `CONFIG_DIR` | diretório de configuração |
+| `QOBUZ_DL_PROFILE` | seleciona perfil |
+| `QOBUZ_DL_IOS_HOME` | raiz opcional para caminhos relativos em fluxos iOS |
+| `QOBUZ_DL_ICLOUD` | substitui o caminho detectado para o atalho `icloud:` no a-Shell |
+| `QOBUZ_DL_PROXY` | proxy; a flag prevalece |
+| `QOBUZ_DL_DISABLE_KEYRING` | `1` escolhe arquivo de credenciais; `0` escolhe Keyring |
+| `QOBUZ_DL_LIMIT_RATE` | limite total de velocidade |
+| `QOBUZ_DL_FILA_DIR` | caminho alternativo da fila |
+| `QOBUZ_DL_MXM_TRADUCAO`, `QOBUZ_DL_MXM_ISRC` | desativam consultas específicas do Musixmatch quando definidos como `off` |
+| `QOBUZ_DL_DISABLE_METADATA_CACHE` | `1` desliga o cache de metadados |
+
+Há variáveis adicionais para eventos/hooks, caixas de terminal, iCloud e modo Atalho. Consulte a seção de ambiente do [README](https://github.com/kaduvercosa/qobuz-dl-ultra#-perfis-proxy-limite-de-banda-update-e-autocompletar-novo) e [`docs/EVENTOS_E_HOOKS.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/EVENTOS_E_HOOKS.md).
+
+## Credenciais
+
+O token não deve ser guardado nem compartilhado como parte do `config.ini`. O Keyring do sistema é usado quando disponível. Se desativado ou indisponível, o token fica em `credentials.json` com permissão restrita `0600`. Proteja esse arquivo em backups, volumes e sincronizações. `qobuz-dl config` oculta credenciais; não publique a saída completa de arquivos de configuração.

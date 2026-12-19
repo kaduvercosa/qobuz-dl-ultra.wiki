@@ -1,46 +1,37 @@
 # Tags e capas
 
-## O que é gravado
+## Metadados e formatos
 
-Título, artista, álbum, faixa/disco, data, ISRC, UPC (`BARCODE`), gravadora, copyright, créditos (letrista, produtor, mixagem, engenharia, arranjo), dados de música clássica (regente, conjunto, obra), ReplayGain, IDs e links do Qobuz, capa e letra. Cada `no_*_tag` do `config.ini` (ou flag `--no-*-tag`) desliga uma delas.
+As tags são escritas em arquivos de áudio suportados pelo pipeline, incluindo FLAC, MP3 e M4A. Os campos podem incluir título, artistas, álbum, numeração de faixa/disco, data, ISRC, UPC/código de barras, gravadora, copyright, créditos, informações clássicas, ReplayGain, IDs e links do Qobuz, capa e letra. A ajuda de `dl -h` lista as opções `--no-*-tag` para omitir campos. `--multi-tags` divide valores múltiplos em campos individuais; `--no-multi-tags` desativa o comportamento para uma execução. Nomes configurados em `artists_with_comma` não são divididos por vírgula. O mapeamento de gêneros também normaliza os gêneros franceses conhecidos para termos em inglês; valores sem correspondência permanecem como vieram.
 
-## Multi-tags
+Regravar tags preserva valores existentes quando o novo valor está vazio. Há exceções deliberadas para marcadores explícitos/coletânea e para tags desativadas expressamente por `--no-*-tag`. `--continuous-track-numbers` muda o número de faixa em álbuns multidisco, mas mantém os campos de disco.
 
-`--multi-tags` (ou `multi_value_tags`) separa artistas, compositores e demais campos multivalorados em tags de verdade, em vez de uma string única com separador.
-
-Nomes com vírgula, como `Tyler, The Creator` ou `Earth, Wind & Fire`, **não** são divididos. Há uma lista embutida, e artistas que o Qobuz entrega como entrada estruturada com vírgula também são protegidos. Para incluir outros:
-
-```ini
-artists_with_comma = Tyler, The Creator; Earth, Wind & Fire
-```
-
-## Preservação por padrão
-
-Regravar tags **nunca** troca um valor existente por vazio: só substitui quando há valor novo. Numeração, capa e linhas suas no comentário são preservadas. As exceções são deliberadas: `EXPLICIT` e `COMPILATION` somem quando a faixa não é explícita/coletânea, e desligar uma tag com `--no-*-tag` remove essa tag do arquivo.
-
-## Tags retroativas
+## Tagger retroativo
 
 ```bash
-qobuz-dl tags "PASTA"                 # corrige tags e capas pela API atual (precisa de login)
-qobuz-dl tags --offline "PASTA"       # só normaliza o que já está nos arquivos, sem rede nem login
-qobuz-dl tags --limit 100 "PASTA"     # no máximo 100 arquivos
-qobuz-dl tags --dry-run "PASTA"       # mostra as diferenças por campo, sem gravar
-qobuz-dl inspect arquivo.flac --comparar   # o que o `tags` mudaria, para um arquivo
+qobuz-dl tags "~/Music" --dry-run
+qobuz-dl tags "~/Music" --offline
+qobuz-dl tags "~/Music" --limit 100
+qobuz-dl tags "~/Music" --tags-only
+qobuz-dl tags "~/Music" --covers-only
+qobuz-dl tags "~/Music" --calcular-replaygain
+qobuz-dl inspect "~/Music/faixa.flac" --comparar
 ```
 
-## Capa Apple HQ
+O modo padrão corrige tags e tenta trocar capas quando encontra correspondência validada. Em geral precisa de login e rede. `--offline` apenas normaliza dados que já estão nos arquivos e não consulta Qobuz ou Apple. `--tags-only` evita a consulta à Apple; `--covers-only` evita regravar as demais tags. `--dry-run` simula as alterações e mostra diferenças sem gravar nos arquivos.
 
-Com `og_cover = true` (padrão), a capa vem da Apple Music na maior resolução disponível, com prova de identidade por UPC/ISRC (duração, posição, número de faixas e lista de faixas; a imagem também é comparada quando o Pillow está instalado). Sem correspondência confiável, vale a capa do Qobuz. Isso também grava os links do Apple Music nas tags. Com `og_cover = false`, usa só a capa do Qobuz.
+As execuções reais mantêm journal dos metadados alterados; `--undo-list` lista execuções e `--undo` restaura a mais recente ou a selecionada. `--resume` continua execução interrompida; `--incremental` processa arquivos novos ou modificados. `--undo-force` permite restaurar mesmo quando o arquivo mudou depois. Faça backup próprio antes de processar bibliotecas importantes. `--report` gera relatório HTML/CSV de problemas de tags e capas; `--suggest-names` sugere nomes com vírgulas a partir de tags locais.
 
-## Qualidade real
+`--calcular-replaygain` usa FFmpeg localmente para preencher campos de ganho/pico ausentes ou zerados. Valores válidos existentes são preservados; o cálculo segue EBU R128 a -18 LUFS. Requer FFmpeg.
 
-A qualidade exibida e gravada é sempre a real: o probe do arquivo ou o stream entregue, nunca o teto do nível configurado. Álbum misto mostra explícito na pasta, por exemplo `[FLAC 24/96 · 16/44.1]`. Sem fonte confiável, o programa diz `qualidade desconhecida` em vez de inventar.
+## Capas Apple Music
 
-## ReplayGain e MusicBrainz
+Com `og_cover` ativado (padrão), o projeto tenta obter capa Apple Music/iTunes em resolução maior. A identidade é validada para confirmar a mesma gravação e edição, com dados do lançamento e da faixa, incluindo UPC/ISRC quando disponíveis. Busca textual sozinha não basta para substituir capa sem prova. Quando não há correspondência confiável, mantém a capa do Qobuz ou a capa local existente. `og_cover = false` escolhe somente a capa do Qobuz. `--no-cover` desativa a busca de arte. As chaves `saved_art_size` e `embedded_art_size` controlam tamanho de capa gravada e embutida.
 
-- ReplayGain vem do Qobuz. Para um arquivo estritamente bit-perfect, use `--no-replaygain-tag`.
-- `--musicbrainz` (ou `musicbrainz = true`) grava `MUSICBRAINZ_TRACKID`, `MUSICBRAINZ_ALBUMID` e `MUSICBRAINZ_ARTISTID`, e só quando título, versão, álbum e artista conferem.
+O Pillow é opcional e usado para recompactar arte acima do limite FLAC de 16 MB. Instale o extra `covers` se necessário; no ambiente sem Pillow, a disponibilidade de FFmpeg pode permitir a recompactação alternativa.
 
-## Arquivos auxiliares
+## MusicBrainz e arquivos auxiliares
 
-`<Álbum> - Tracklist.txt` (créditos e letras), `.report.json` + `report.html` na pasta e `collection_index.jsonl` ao lado do banco. `--with-credits` força o encarte mesmo com `no_credits = true`.
+`--musicbrainz` ou `musicbrainz = true` grava IDs de faixa, álbum e artista apenas quando os dados correspondem; a consulta acrescenta cerca de um segundo por faixa. Arquivos auxiliares podem incluir `cover.jpg`, tracklist/créditos, relatórios `.report.json` e `report.html`, manifestos e `.m3u`, dependendo das opções e do tipo de download. `--booklet-only` baixa arte, encarte e PDFs de goodies sem faixas de áudio. `--with-credits` força a geração do material de créditos.
+
+Detalhes de organização e recuperação em [[Biblioteca]]; modelos de nome em [[Configuração]].

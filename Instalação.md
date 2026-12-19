@@ -1,43 +1,46 @@
 # Instalação
 
-Requisitos: **Python 3.10 ou superior** e uma **assinatura ativa** do Qobuz. `ffmpeg`/`ffprobe` e `fpcalc` são opcionais e não vêm pelo pip (são programas do sistema).
+O projeto requer Python 3.10 ou superior e uma assinatura ativa do Qobuz para funções autenticadas. `ffmpeg`/`ffprobe` e `fpcalc` são programas externos opcionais; não vêm instalados pelo pacote Python.
 
-## Opção A: PyPI (recomendado)
+## PyPI
 
 ```bash
-pip install qobuz-dl-ultra
+python -m pip install qobuz-dl-ultra
+qobuz-dl --version
 ```
 
-Depois use `qobuz-dl` (ou `qdl`) em qualquer pasta. Também funciona `python -m qobuz_dl`.
+O comando também pode ser chamado como `qdl`. Outra forma de iniciar é `python -m qobuz_dl`.
 
-## Opção B: código-fonte
+## Código-fonte
 
 ```bash
 git clone https://github.com/kaduvercosa/qobuz-dl-ultra.git
 cd qobuz-dl-ultra
-pip3 install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
+
+Para desenvolver e testar, use `requirements-dev.txt`; veja [[Desenvolvimento]].
 
 ## Extras opcionais
 
-O pacote traz só o núcleo. O resto você escolhe por extra, por exemplo `pip install "qobuz-dl-ultra[watch,covers]"`.
+O pacote básico instala o núcleo. Instale extras somente quando precisar do recurso indicado:
 
-| Extra | Instala | Para quê |
+| Extra | Dependência | Recurso |
 |---|---|---|
-| `speed` | rapidfuzz, brotli | fuzzy mais rápido e respostas HTTP comprimidas |
-| `covers` | Pillow | recompactar capas acima do limite de 16 MB do FLAC |
-| `watch` | watchdog | `qobuz-dl watch`: injeta letras em arquivos novos |
-| `duplicates` | pyacoustid | fingerprint de áudio no `--find-duplicates` (precisa do `fpcalc`) |
-| `genius` | lyricsgenius | letras via Genius |
-| `analyze` | numpy | análise espectral no `inspect` |
-| `enhanced` | aiolimiter | protege a API contra rajadas |
-| `all` | todos | todos os recursos opcionais |
+| `speed` | `rapidfuzz`, `brotli` | comparações fuzzy mais rápidas e respostas HTTP comprimidas |
+| `covers` | Pillow | recompactar capas que excedem o limite de 16 MB de um bloco FLAC |
+| `watch` | `watchdog` | comando `watch`, que injeta letras em arquivos novos |
+| `duplicates` | `pyacoustid` e o executável de sistema `fpcalc` | busca de duplicatas por impressão digital de áudio |
+| `genius` | `lyricsgenius` | dependência opcional; não faz parte da cascata padrão de letras sincronizadas |
+| `analyze` | `numpy` | análise espectral do comando `inspect` |
+| `enhanced` | `aiolimiter` | limitação adicional de rajadas à API |
+| `all` | todos os extras acima | instala todos os recursos opcionais |
 
-No **a-Shell** não instale os extras: use o que já vem instalado. Veja [[iOS e a-Shell]].
+Exemplo: `python -m pip install "qobuz-dl-ultra[covers,watch]"`. O FFmpeg é necessário para verificar/decodear áudio e calcular ReplayGain localmente. `fpcalc` é necessário além do extra `duplicates`.
 
-## Opção C: Docker (NAS e servidores)
+## Docker
 
-A imagem já traz Python, FFmpeg e os extras. Use sempre o `docker-compose.yml` do projeto: ele cuida de permissões, Keyring e pasta de download.
+A imagem inclui Python, FFmpeg e os extras. Use os arquivos Compose do projeto para manter configuração e downloads em pastas montadas:
 
 ```bash
 git clone https://github.com/kaduvercosa/qobuz-dl-ultra.git
@@ -45,15 +48,13 @@ cd qobuz-dl-ultra
 docker compose run --rm qobuz-dl dl "https://play.qobuz.com/album/..."
 ```
 
-Na primeira execução abre o assistente de configuração. Os arquivos aparecem em `./musicas` e a configuração em `./config`. Para atualizar: `docker compose pull`.
-
-O passo a passo completo (permissões, SELinux, pastas de NAS, backup) está no [README](https://github.com/kaduvercosa/qobuz-dl-ultra#opção-c--uso-com-docker).
+Na primeira execução, o assistente pede as opções de configuração. O Compose monta `./config` e `./musicas`; dentro do container, a biblioteca fica em `/home/qobuz/QobuzDownloads`. Em NAS, confira permissões da pasta e, se aplicável, as opções do SELinux. O guia do [README sobre Docker](https://github.com/kaduvercosa/qobuz-dl-ultra#opção-c-uso-com-docker) cobre montagem, permissões e backup.
 
 ## Atualizar
 
 ```bash
-qobuz-dl update          # confere o PyPI e pergunta antes de atualizar
-qobuz-dl update --check  # só confere (código de saída 10 se há versão nova)
+qobuz-dl update          # verifica PyPI e pede confirmação quando aplicável
+qobuz-dl update --check  # apenas verifica; retorna 10 se houver versão nova
 ```
 
-Em Docker, código-fonte e a-Shell o `update` só mostra o que fazer.
+No Docker, a-Shell e instalação a partir do código-fonte, `update` informa como atualizar em vez de substituir o ambiente. Em Docker, use `docker compose pull`.
