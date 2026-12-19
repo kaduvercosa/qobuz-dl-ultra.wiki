@@ -17,11 +17,12 @@ Não envie `credentials.json`, token OAuth, URL de callback ou configuração qu
 
 | Sintoma | Resolução |
 |---|---|
-| Pasta de download sem permissão | Confirme `directory` com `qobuz-dl config get directory`; teste escrita na pasta e revise permissões/montagens. |
+| Pasta de download sem permissão | Confirme `directory` com `qobuz-dl config get directory`; revise permissões e montagens. Antes de baixar, o programa cria a pasta escolhida se necessário e testa escrita com um arquivo de prova. |
 | No a-Shell, `~/...` não grava | Use `~/Documents/...` ou `~/...`; o resolvedor do iOS leva caminhos de home para `Documents`. |
-| `icloud:` não encontra destino durante um download | O programa avisa a causa e usa o default do resolvedor de biblioteca apenas nessa operação (normalmente `~/Documents/Qobuz Downloads` no iOS; `QOBUZ_DL_IOS_HOME` pode mudar a base). Confira o caminho efetivo exibido; o valor em `config.ini` não muda. Para voltar ao iCloud, ative iCloud Drive ou ajuste `QOBUZ_DL_ICLOUD`. |
-| Arquivos não aparecem no iCloud | Confira o caminho efetivo informado no aviso: o download pode ter usado o default em `Documents` se o iCloud estava indisponível. Quando o destino iCloud está acessível, a sincronização é gerida pelo iOS/iCloud. |
-| Destino de download sem permissão / default também indisponível | O programa só inicia a gravação depois de criar e testar o destino preferido ou o default da plataforma. A mensagem explicita a causa de ambos; corrija permissões/montagens e tente novamente. |
+| `icloud:` não encontra destino durante um download | O destino escolhido é tentado primeiro; se não puder ser resolvido, criado ou gravado, o aviso informa a causa e o caminho efetivo do fallback local, apenas nessa operação. No a-Shell, o padrão normalmente é `~/Documents/Qobuz Downloads`, conforme as regras de `QOBUZ_DL_IOS_HOME`. O `config.ini` não muda. `QOBUZ_DL_ICLOUD` precisa apontar para uma pasta iCloud existente. |
+| Arquivos não aparecem no iCloud | Confira o caminho efetivo informado no aviso: o download pode ter ido para `Documents` se o destino iCloud estava indisponível. O app não controla a sincronização nem força o download local dos arquivos; isso depende do iOS, da rede e do espaço disponível. |
+| Destino escolhido e fallback padrão indisponíveis | O programa cria e testa os dois caminhos. Se nenhum puder ser usado, termina com erro explícito que informa as causas; corrija permissões, montagem ou disponibilidade e tente novamente. |
+| `ENOSPC`, quota ou erro de I/O durante a gravação | É falha local de armazenamento, não de rede. A faixa para sem downgrade de qualidade, tentativa segmentada ou troca de pasta. Libere espaço ou corrija o destino e repita o mesmo comando/local; arquivo parcial não conta como concluído. |
 | Arquivo `.part` ou pasta incompleta | Repita o mesmo download; a pasta e o relatório permitem retomar faixas pendentes. Para limpar temporários abandonados, confira `qobuz-dl cleanup` antes de usar `--apagar`. |
 
 ## Downloads e qualidade
@@ -32,6 +33,8 @@ Não envie `credentials.json`, token OAuth, URL de callback ou configuração qu
 - Se uma faixa falhou ou foi pulada, rode `qobuz-dl retry PASTA` para tentar novamente pelo relatório local.
 - `--verify-download` requer FFmpeg. Se o comando não o encontrar, instale a ferramenta do sistema ou não use essa verificação.
 - Use `qobuz-dl inspect arquivo.flac` para conferir formato, tags, capa, letras e informações técnicas.
+
+As regras de resolução, criação e fallback estão em [[Configuração]] e [[iOS e a-Shell]]. Uma falha local de I/O após o início não muda o destino; retome no mesmo local depois de corrigir o armazenamento.
 
 ## Fila e Atalhos
 

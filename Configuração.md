@@ -35,6 +35,14 @@ Quando uma opção oferece esses mecanismos, a flag de linha de comando prevalec
 | `interactive_layout`, `interactive_sort_date`, `interactive_skip_quality` | apresentação e seleção interativas |
 | `proxy` | proxy HTTP(S) ou SOCKS |
 
+## Destino e fallback de armazenamento
+
+Para cada download, `-d`/`--directory` tem precedência sobre `directory` no `config.ini`. O programa cria o destino escolhido se ele ainda não existir e testa a escrita gravando e removendo um pequeno arquivo de prova. Uma pasta ausente não provoca fallback enquanto puder ser criada e testada.
+
+Se o caminho preferido — inclusive um destino local, externo ou `icloud:` — não puder ser resolvido, criado ou gravado, o programa prepara o diretório padrão da plataforma e tenta o download ali. Fora do iOS, esse padrão é `Qobuz Downloads`, relativo ao diretório de trabalho atual. No iOS/a-Shell, vale o resolvedor existente para `QOBUZ_DL_IOS_HOME`; normalmente o caminho efetivo é `~/Documents/Qobuz Downloads`. O aviso informa o motivo e o caminho usado. A troca vale só para aquela operação e não altera `config.ini`.
+
+O diretório padrão também é criado e testado. Se não estiver disponível, o comando termina com erro explícito sobre o destino escolhido e o padrão. Uma falha local de I/O depois do início da gravação, como `ENOSPC`, é erro de armazenamento, não de rede: não aciona fallback de qualidade ou download segmentado e não troca nem reinicia o destino. Libere espaço ou corrija o problema e repita o comando no mesmo local; arquivos parciais não contam como faixas concluídas. Para os caminhos `icloud:` e os limites de sincronização do iCloud, veja [[iOS e a-Shell]].
+
 `--no-*` em linha de comando pode prevalecer sobre uma opção de configuração. Formatos, chaves de tags e opções específicas estão em [[Comandos]], [[Tags e capas]] e [[Letras]].
 
 ## Modelos de nomes

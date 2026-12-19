@@ -19,8 +19,17 @@ Veja [[Instalação]] para PyPI, código-fonte, Docker e extras. [[Primeiros pas
 - Tags, letras sincronizadas e traduções, capas verificadas e ferramentas retroativas: [[Tags e capas]] e [[Letras]].
 - Catálogo local, scan, favoritos, organização, duplicatas e recuperação: [[Biblioteca]].
 - Instalação no iPhone/iPad, escolha da pasta, iCloud e Atalhos: [[iOS e a-Shell]].
+- Integrações, importação/exportação de playlists, notificações, hooks e ferramentas adicionais: [[Comandos]].
 - Diagnóstico e problemas comuns: [[Solução de problemas]].
 - Ambiente de desenvolvimento e testes: [[Desenvolvimento]].
+
+## Referências detalhadas do repositório
+
+Estas páginas aprofundam áreas que mudam com mais frequência e complementam os guias desta wiki:
+
+- [Lista de funcionalidades](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/FUNCIONALIDADES.md), [referência CLI](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/COMANDOS.md) e [modelos de nomes](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/TEMPLATES.md).
+- [Modo interativo, espaço em disco e cache](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/MODO_INTERATIVO.md), [eventos e hooks](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/EVENTOS_E_HOOKS.md) e [Atalhos do iOS](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/IOS_ATALHO.md).
+- [Biblioteca local](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/BIBLIOTECA.md), [OAuth](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/AUTH_OAUTH.md) e [desenvolvimento](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/DESENVOLVIMENTO.md).
 
 ## Limites importantes
 
