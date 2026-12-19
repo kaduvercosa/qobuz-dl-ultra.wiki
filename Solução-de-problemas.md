@@ -19,8 +19,9 @@ Não envie `credentials.json`, token OAuth, URL de callback ou configuração qu
 |---|---|
 | Pasta de download sem permissão | Confirme `directory` com `qobuz-dl config get directory`; teste escrita na pasta e revise permissões/montagens. |
 | No a-Shell, `~/...` não grava | Use `~/Documents/...` ou `~/...`; o resolvedor do iOS leva caminhos de home para `Documents`. |
-| `icloud:` não encontra destino | Ative iCloud Drive para a-Shell. Se o caminho instalado for diferente, defina `QOBUZ_DL_ICLOUD` para uma pasta existente. O programa não troca por pasta local automaticamente. |
-| Arquivos não aparecem no iCloud | Confira que o `directory` realmente começa por `icloud:` ou contém o caminho externo escolhido e que o destino está acessível. A sincronização é gerida pelo iOS/iCloud. |
+| `icloud:` não encontra destino durante um download | O programa avisa a causa e usa o default do resolvedor de biblioteca apenas nessa operação (normalmente `~/Documents/Qobuz Downloads` no iOS; `QOBUZ_DL_IOS_HOME` pode mudar a base). Confira o caminho efetivo exibido; o valor em `config.ini` não muda. Para voltar ao iCloud, ative iCloud Drive ou ajuste `QOBUZ_DL_ICLOUD`. |
+| Arquivos não aparecem no iCloud | Confira o caminho efetivo informado no aviso: o download pode ter usado o default em `Documents` se o iCloud estava indisponível. Quando o destino iCloud está acessível, a sincronização é gerida pelo iOS/iCloud. |
+| Destino de download sem permissão / default também indisponível | O programa só inicia a gravação depois de criar e testar o destino preferido ou o default da plataforma. A mensagem explicita a causa de ambos; corrija permissões/montagens e tente novamente. |
 | Arquivo `.part` ou pasta incompleta | Repita o mesmo download; a pasta e o relatório permitem retomar faixas pendentes. Para limpar temporários abandonados, confira `qobuz-dl cleanup` antes de usar `--apagar`. |
 
 ## Downloads e qualidade

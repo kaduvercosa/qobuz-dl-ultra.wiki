@@ -44,7 +44,7 @@ export QOBUZ_DL_ICLOUD="/caminho/real/da/pasta"
 qobuz-dl config set directory "icloud:Qobuz Downloads"
 ```
 
-**Sem iCloud disponível:** o uso de `icloud:` falha com mensagem para ativar o iCloud Drive do a-Shell ou configurar `QOBUZ_DL_ICLOUD`. O programa não redireciona silenciosamente para `Documents`. Escolha uma pasta local ou restaure o acesso ao iCloud para prosseguir.
+**Se o iCloud estiver indisponível durante um download:** o destino escolhido é tentado primeiro. Pastas ausentes são criadas quando possível; se o caminho realmente não puder ser resolvido, criado ou gravado, aquele download usa o default do resolvedor de biblioteca — normalmente `~/Documents/Qobuz Downloads` no a-Shell. O resolvedor também aplica as regras já existentes para `QOBUZ_DL_IOS_HOME`. O aviso mostra a causa e o caminho efetivo. O valor original (`icloud:...`) permanece no `config.ini` e volta a ser tentado quando o iCloud estiver acessível. Se nem o default puder ser usado, o download falha com erro explícito. Essa regra só afeta a saída da operação de download; configurações, credenciais, bancos e registros independentes não são movidos.
 
 O caminho da biblioteca não muda a localização da configuração, dos bancos ou das credenciais. O catálogo e a fila continuam associados ao perfil/configuração local. O app não sincroniza esses dados automaticamente entre dispositivos; usar a biblioteca no iCloud não copia login, banco ou configuração para outro aparelho. A disponibilidade e sincronização dos próprios arquivos dependem do iCloud Drive e do estado de rede/armazenamento do iOS.
 
@@ -71,4 +71,4 @@ Depois, inicie o download no a-Shell com `qobuz-dl fila baixar`, ou com um Execu
 - Mantenha o a-Shell em primeiro plano durante downloads longos; iOS pode suspendê-lo em segundo plano.
 - Os hooks que executam shell (`--on-complete`, `--on-error`, `--on-finish`) não rodam no a-Shell. `--events`, `--webhook`, `--ntfy` e `--rescan` não dependem da criação desse processo e são as integrações descritas como funcionais no iOS.
 - Bibliotecas opcionais com dependências compiladas podem não instalar ou funcionar. Não instale extras às cegas; consulte `doctor`.
-- O iCloud depende de o diretório estar acessível no aparelho. Se ficar indisponível, um caminho `icloud:` retorna erro em vez de salvar no local por engano.
+- O iCloud depende de o diretório estar acessível no aparelho. Se ficar indisponível, downloads que usam `icloud:` avisam e recorrem ao default local de `Documents`; confira o caminho efetivo exibido antes de buscar os arquivos.
