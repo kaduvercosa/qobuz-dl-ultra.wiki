@@ -1,54 +1,47 @@
-# 𝗤𝗢𝗕𝗨𝗭-𝗗𝗟 𝗨𝗟𝗧𝗥𝗔
+# qobuz-dl-ultra
 
-Downloader de linha de comando para o Qobuz focado em áudio **lossless e Hi-Res**, com metadados de qualidade de arquivista: ReplayGain, campos clássicos, ISRC, UPC, MBIDs do MusicBrainz, letras sincronizadas com tradução bilíngue e encartes digitais.
+Baixe e organize música **Lossless e Hi-Res do Qobuz** direto do terminal: no PC, num servidor/NAS (Docker) e até no iPhone/iPad, pelo a-Shell.
 
-Requer **Python 3.10+** e uma conta Qobuz com assinatura ativa.
+> Requer uma **assinatura ativa** do Qobuz. Projeto independente, sem afiliação ao Qobuz.
+
+## Comece em 1 minuto
 
 ```bash
 pip install qobuz-dl-ultra
-qobuz-dl -r                      # configuração inicial
-qobuz-dl dl <url-do-album>       # baixar
+qobuz-dl login
+qobuz-dl dl "<URL de álbum, faixa, artista ou playlist>"
 ```
 
-O pacote instala dois comandos equivalentes: `qobuz-dl` e o atalho `qdl`.
+## O que ele faz
 
-## Por onde começar
+- **Qualidade real:** FLAC Lossless/Hi-Res, mostrando sempre a qualidade de fato de cada faixa, nunca o teto configurado.
+- **Tags completas:** créditos, campos multivalorados (`--multi-tags`), ReplayGain, IDs do MusicBrainz (opcional) e preservação do que já existe no arquivo.
+- **Letras sincronizadas:** `.lrc` e embutidas, com cascata de provedores, tradução e pausas `♪ ♪ ♪`.
+- **Capa Apple HQ** com prova de identidade por UPC/ISRC.
+- **Download resiliente:** retomada inteligente, arquivo `.part`, pastas `[IN PROGRESS]`/`[INCOMPLETE]`.
+- **Biblioteca:** catálogo local (`library.db`), `scan`, sync de favoritos, revisão e duplicatas.
+- **Modo interativo**, fila de links, Atalhos do iOS, hooks (webhook, ntfy, Plex/Jellyfin/Navidrome).
 
-| Se você quer… | Vá para |
+## Páginas da Wiki
+
+| Página | Para quê |
 |---|---|
-| Instalar e configurar | [[Instalação]] → [[Configuração]] |
-| Entender os comandos | [[Comandos]] |
-| Controlar nomes de pastas e arquivos | [[Qualidade e Formatação]] |
-| Ajustar tags e metadados | [[Metadados e Tags]] |
-| Letras sincronizadas e tradução | [[Letras e Tradução]] |
-| Cuidar de uma biblioteca grande | [[Manutenção da Biblioteca]] |
-| Deixar a saída limpa (ou usar em cron) | [[Saída no Terminal]] → [[Automação]] |
-| Entender o código | [[Arquitetura]] |
-| Resolver um problema | [[Solução de Problemas]] |
-| Copiar e colar algo que funcione | [[Receitas]] |
-| Contribuir ou rodar os testes | [[Desenvolvimento]] |
+| [[Instalação]] | PyPI, código-fonte, Docker e extras |
+| [[Primeiros passos]] | Login, assistente de configuração e primeiros downloads |
+| [[Comandos]] | Visão geral dos comandos e das flags mais usadas |
+| [[Configuração]] | `config.ini`, perfis, proxy, variáveis de ambiente e nomes de pasta |
+| [[Letras]] | Provedores, tradução, pausas e letras retroativas |
+| [[Tags e capas]] | Metadados, multi-tags, capa Apple HQ, ReplayGain e MusicBrainz |
+| [[Biblioteca]] | Catálogo local, scan, favoritos e retomada |
+| [[iOS e a-Shell]] | iPhone/iPad, Atalhos e fila de links |
+| [[Solução de problemas]] | Erros comuns e como resolver |
+| [[Desenvolvimento]] | Rodar os testes e contribuir |
 
+## Projetos irmãos
 
-## O que diferencia este projeto
+- [tidal-dl-ultra](https://github.com/kaduvercosa/tidal-dl-ultra): o mesmo conceito para o Tidal.
+- [ultra-core](https://github.com/kaduvercosa/ultra-core): o núcleo compartilhado (letras, tags, biblioteca, terminal) usado pelos dois.
 
-**Banco de dados com consciência de qualidade.** O histórico de downloads tem chave primária `(id, quality)`, então um upgrade de FLAC para Hi-Res não apaga o registro anterior. E se você perder o banco, o `—sync-db` o reconstrói lendo os IDs gravados nas tags dos seus arquivos.
+Uma biblioteca que mistura Qobuz e Tidal funciona nos dois programas.
 
-**Duplicatas detectadas por som.** O `—find-duplicates` usa impressão digital acústica (Chromaprint/AcoustID), identificando a mesma gravação mesmo entre um FLAC e um MP3 com nomes e tags completamente diferentes. Em celular/iPad, cai automaticamente para comparação por metadados.
-
-**Letras em cascata, com `.lrc` bilíngue.** Letras nativas do Qobuz (com marcação de tempo), tradução do Qobuz, LRCLIB e Genius como fallback. Quando há original e tradução, o programa casa as linhas pelos timestamps e gera um `.lrc` bilíngue sincronizado.
-
-**Interface de terminal adaptativa.** Ajusta-se de 32 a 100 colunas, respeita `NO_COLOR` e `FORCE_COLOR`, e degrada os glifos Unicode em terminais legados.
-
-**Roda no iPhone e iPad.** Suporte explícito ao [a-Shell](https://holzschu.github.io/a-Shell_iOS/), com detecção automática do ambiente.
-
-## Dependências externas
-
-Duas funcionalidades dependem de binários do sistema. Ambas são **verificadas uma vez na inicialização**, com aviso acionável quando faltam:
-
-| Binário | Necessário para |
-|---|---|
-| `ffmpeg` | `--verify-download` e operações de remux |
-| `fpcalc` (Chromaprint) | `--find-duplicates` no modo acústico |
-
-
-Esta wiki documenta a versão **2.4.8.2**. Conteúdo extraído do código-fonte, não de documentação legada.
+Documentação completa dos comandos: [`docs/COMANDOS.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/COMANDOS.md). Versão em inglês do README: [`README.en.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/README.en.md).

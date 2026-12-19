@@ -1,25 +1,20 @@
-### qobuz-dl-ultra
+**qobuz-dl-ultra**
 
-**Começando**
-- [[Home]]
-- [[Instalação]]
-- [[Configuração]]
+* [[Home]]
+* [[Instalação]]
+* [[Primeiros passos]]
+* [[Comandos]]
+* [[Configuração]]
+* [[Letras]]
+* [[Tags e capas]]
+* [[Biblioteca]]
+* [[iOS e a-Shell]]
+* [[Solução de problemas]]
+* [[Desenvolvimento]]
 
-**Uso**
-- [[Comandos]]
-- [[Qualidade e Formatação]]
-- [[Metadados e Tags]]
-- [[Letras e Tradução]]
+**Links**
 
-**Biblioteca**
-- [[Manutenção da Biblioteca]]
-
-**Terminal e scripts**
-- [[Saída no Terminal]]
-- [[Automação]]
-
-**Referência**
-- [[Arquitetura]]
-- [[Solução de Problemas]]
-- [[Receitas]]
-- [[Desenvolvimento]]
+* [Repositório](https://github.com/kaduvercosa/qobuz-dl-ultra)
+* [PyPI](https://pypi.org/project/qobuz-dl-ultra/)
+* [tidal-dl-ultra](https://github.com/kaduvercosa/tidal-dl-ultra)
+* [ultra-core](https://github.com/kaduvercosa/ultra-core)

@@ -1,148 +1,77 @@
 # Configuração
 
+A configuração fica no `config.ini` (seção `[qobuz]`). Para ver onde ele está: `qobuz-dl config path`.
+
 ```bash
-qobuz-dl -r
+qobuz-dl config                       # mostra a configuração atual
+qobuz-dl config preferencias          # menu guiado: revisa e só grava depois de confirmar
+qobuz-dl config get quality           # lê uma chave
+qobuz-dl config set quality 3         # grava, validando
+qobuz-dl -r                           # refaz o assistente do zero
 ```
 
-Abre o assistente interativo que cria o `config.ini`.
+Ordem de prioridade: **flag na linha de comando > variável de ambiente > `config.ini` > padrão**. Um modelo comentado está em [`docs/config.example.ini`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/config.example.ini).
 
-## O que o assistente pergunta
+## Chaves mais usadas
 
-1. **Cor de destaque** — seletor visual; o RGB fica em `accent_color` e colore toda a interface.
-2. **E-mail da conta Qobuz**.
-3. **Token de autenticação do navegador** — veja a seção seguinte.
-4. **Usar o keyring do sistema?** — se sim, o token é criptografado no gerenciador de credenciais do SO.
-5. **Baixar e injetar letras automaticamente?**
-6. **Token da API do Genius** — opcional, só se letras estiverem ligadas.
-7. **Pasta de download** (padrão `Qobuz Downloads`).
-8. **Formato de pasta**.
-9. **Qualidade padrão** (sugere `27`).
+| Chave | Efeito |
+|---|---|
+| `directory` | pasta de download (aceita `~` e caminho absoluto; vazio ou `/` é recusado) |
+| `quality`, `allow_quality_fallback` | qualidade pedida e se pode descer de nível |
+| `folder_format`, `track_format` | modelos de nome de pasta e de arquivo |
+| `save_lrc` / `no_lrc_files`, `lyrics`, `embed_lyrics` | onde gravar as letras |
+| `save_cover_file`, `og_cover` | `cover.jpg` solto e capa Apple HQ |
+| `multi_value_tags`, `artists_with_comma` | tags multivaloradas e nomes com vírgula |
+| `no_replaygain_tag`, `no_credits_tag`, `no_album_url_tag` | desliga tags específicas |
+| `musicbrainz` | grava IDs do MusicBrainz (cerca de 1 s por faixa) |
+| `disable_keyring` | token em `credentials.json` (`0600`) em vez do Keyring |
+| `delay`, `limit_rate`, `proxy`, `blacklist` | cuidado com a conta, banda, rede e filtro |
+| `since_date`, `before_date` | filtro por data de lançamento |
+| `accent_color` | cor de destaque do terminal (`R;G;B`) |
 
-## Por que token e não senha
+Os nomes antigos (`default_quality`, `no_fallback`, `no_lrc_files`, `no_cover`, `default_folder`...) continuam sendo lidos. Os nomes canônicos são os mesmos do tidal-dl-ultra.
 
-A API do Qobuz **bloqueou o login por senha direta para aplicativos de terceiros**. Não há como contornar: é preciso usar um token de sessão extraído do navegador.
+## Nomes de pasta e de arquivo
 
-1. Faça login em [play.qobuz.com](https://play.qobuz.com).
-2. `F12` → aba **Application** (ou **Armazenamento**) → **Local Storage** → domínio do Qobuz.
-3. Encontre a entrada de usuário e copie o valor de **`token`**.
-4. Cole no assistente.
-
-O token **expira periodicamente**. Quando expirar, rode `qobuz-dl -r` de novo — ou edite `auth_token` no `config.ini` diretamente (nesse caso, `disable_keyring` precisa ser `true`, senão o valor do arquivo é ignorado em favor do keyring).
-
-## A armadilha do keyring
-
-Em **Linux headless, NAS e Docker**, o keyring pode falhar silenciosamente por não haver agente de credenciais. O sintoma é confuso: erro de autenticação com um token que você sabe estar correto.
-
-Nesses ambientes:
+Use `-ff` (pasta) e `-tf` (faixa) ou as chaves `folder_format`/`track_format`. O caractere `/` cria subpastas.
 
 ```ini
-disable_keyring = true
-auth_token = seu_token_aqui
+folder_format = {album_artist} - {album_title_base}{version_tag} {ExplicitFlag}
+track_format  = {track_number} - {track_title} [{isrc}]
 ```
 
-## Onde fica o config.ini
+Pasta e arquivo aceitam conjuntos **diferentes** de variáveis. A tabela completa está em [`docs/TEMPLATES.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/TEMPLATES.md).
 
-Ordem de precedência:
-
-| # | Condição | Caminho |
-|---|---|---|
-| 1 | `QOBUZ_DL_IOS_HOME` definida | `$QOBUZ_DL_IOS_HOME/qobuz-dl/` |
-| 2 | `CONFIG_DIR` definida | `$CONFIG_DIR/qobuz-dl/` |
-| 3 | Windows | `%APPDATA%\qobuz-dl\` |
-| 4 | iOS / a-Shell | `~/Documents/qobuz-dl/` |
-| 5 | Padrão | `~/.config/qobuz-dl/` |
-
-Na pasta ficam o `config.ini` e o banco `qobuz_dl.db`.
-
-Use `CONFIG_DIR` para manter **perfis independentes** — cada um com configuração e banco próprios. Veja [[Receitas]].
-
-## Conferindo
+## Várias contas (perfis)
 
 ```bash
-qobuz-dl -sc        # mostra a configuração atual
+qobuz-dl --perfil trabalho dl "<URL>"   # usa (ou cria) o perfil "trabalho"
+qobuz-dl config perfis                  # lista os perfis
+export QOBUZ_DL_PROFILE=trabalho        # vale para a sessão inteira
 ```
 
-## Referência das chaves
+Cada perfil tem `config.ini`, token, bancos e fila próprios, em `perfis/NOME/`. O nome aceita letras, números, `.`, `_` e `-` (até 32).
 
-Seção única `[qobuz]`. Tudo aqui pode ser sobreposto por flags da linha de comando.
+## Proxy e limite de banda
 
-### Conta
-
-| Chave | Descrição |
-|---|---|
-| `email` | e-mail da conta |
-| `password` | vazio — não é mais usado pela API |
-| `auth_token` | token do navegador (vazio se estiver no keyring) |
-| `user_auth_token` | token alternativo |
-| `disable_keyring` | `true` guarda tokens no arquivo |
-| `app_id`, `secrets` | credenciais da API, resolvidas automaticamente |
-
-### Download
-
-| Chave | Padrão gerado |
-|---|---|
-| `directory` | `Qobuz Downloads` |
-| `default_quality` | `27` |
-| `default_limit` | `500` |
-| `folder_format` | definido no assistente |
-| `fallback_folder_format` | `{album_artist} - {album_title}` |
-| `track_format` | `{track_number} - {track_title}` |
-| `max_workers` | `1` |
-| `smart_discography` | `false` |
-| `albums_only` | `false` |
-| `no_fallback` | `false` |
-| `no_database` | `false` |
-| `no_m3u` | `false` |
-| `blacklist` | `blacklist.txt` |
-| `legacy_charmap` | `false` |
-
-### Letras
-
-| Chave | Padrão |
-|---|---|
-| `fetch_lyrics` | definido no assistente |
-| `embed_lyrics` | `true` |
-| `no_lrc_files` | `true` |
-| `lyrics_translation_lang` | `pt` |
-| `genius_token` | vazio ou no keyring |
-
-### Capas
-
-| Chave | Padrão |
-|---|---|
-| `embed_art` | `true` |
-| `og_cover` | `true` |
-| `no_cover` | `false` |
-| `embedded_art_size` | `org` |
-| `saved_art_size` | `org` |
-
-### Múltiplos discos
-
-| Chave | Padrão |
-|---|---|
-| `multiple_disc_prefix` | `CD` |
-| `multiple_disc_one_dir` | `false` |
-| `multiple_disc_track_format` | definido no código |
-
-### Tags
-
-Todas as chaves `no_*_tag` vêm como `false` — `no_album_artist_tag`, `no_genre_tag`, `no_replaygain_tag`, `no_isrc_tag`, `no_upc_tag`, `no_composer_tag`, e assim por diante. Há também `multi_value_tags` (`false`) e `no_credits` (`false`).
-
-### Interface
-
-| Chave | Exemplo |
-|---|---|
-| `accent_color` | `95,168,211` |
+```bash
+qobuz-dl --proxy socks5://127.0.0.1:1080 dl "<URL>"   # SOCKS pede: pip install "httpx[socks]"
+qobuz-dl dl --limit-rate 2M "<URL>"                   # soma de todas as faixas em paralelo
+```
 
 ## Variáveis de ambiente
 
-| Variável | Efeito |
+| Variável | Para quê |
 |---|---|
-| `CONFIG_DIR` | redireciona a pasta de configuração |
-| `QOBUZ_DL_IOS_HOME` | força o diretório base no iOS |
-| `NO_COLOR` | desliga cores ([no-color.org](https://no-color.org/)) |
-| `FORCE_COLOR` | força cores mesmo sem terminal |
-| `COLUMNS` | força a largura da interface |
-| `TERM=dumb` | desliga cores |
+| `QOBUZ_DL_PROFILE` | perfil de conta |
+| `QOBUZ_DL_IOS_HOME` | pasta base no a-Shell/iOS |
+| `QOBUZ_DL_PROXY` | proxy |
+| `QOBUZ_DL_DISABLE_KEYRING` | `1` = token em arquivo; `0` = keyring |
+| `QOBUZ_DL_LIMIT_RATE` | limite de banda |
+| `QOBUZ_DL_BOX` / `QOBUZ_DL_BOX_WIDTH` | desenho e largura das caixas do terminal |
+| `QOBUZ_DL_FILA_DIR` | pasta da fila do Atalho |
+| `QOBUZ_DL_MXM_TRADUCAO`, `QOBUZ_DL_MXM_ISRC` | `off` desliga tradução/ISRC do Musixmatch |
+| `QOBUZ_DL_DISABLE_METADATA_CACHE` | `1` desliga o cache de metadados (12 h) |
+| `CONFIG_DIR` | pasta de configuração (vale nos dois programas) |
 
-`NO_COLOR` tem precedência sobre `FORCE_COLOR`.
+A lista completa, com as variáveis de hooks, está no [README](https://github.com/kaduvercosa/qobuz-dl-ultra#-perfis-proxy-limite-de-banda-update-e-autocompletar-novo).
