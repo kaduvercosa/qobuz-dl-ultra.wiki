@@ -10,10 +10,10 @@ qobuz-dl login
 qobuz-dl dl "https://play.qobuz.com/album/..."
 ```
 
-- Instalação por sistema: [[Instalacao-por-dispositivo]]
+- Instalação por sistema: [[Instalação-por-dispositivo]] e [[Instalação]]
 - Login, token e conta: [[Login-e-conta]]
 - Todos os comandos: [[Comandos]]
-- Configuração e perfis: [[Configuracao]]
+- Configuração e perfis: [[Configuração]]
 
 ## Recursos
 
@@ -33,6 +33,6 @@ qobuz-dl dl "https://play.qobuz.com/album/..."
 - [[Python-3.10-a-3.15]]
 - [[Canary-e-CI]]
 - [[Estado-master-e-PyPI]]
-- [[Solucao-de-problemas]]
+- [[Solução-de-problemas]]
 
 > Use apenas com a sua conta e respeite os termos do Qobuz e os direitos autorais. Não compartilhe credenciais ou tokens.
