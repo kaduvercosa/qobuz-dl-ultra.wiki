@@ -1,60 +1,53 @@
-# Inspect, COMMENT e links
+# Inspect, COMMENT e links clicáveis
 
-O comando `inspect` mostra tudo o que o qobuz-dl-ultra sabe sobre um link ou arquivo local antes de baixar: metadados, qualidade disponível e qualidade real. Junto com a tag `COMMENT` gravada nos arquivos e com os links especiais `qobuz://`/`udl://`, ele é a principal ferramenta de diagnóstico e automação.
+`qobuz-dl inspect [ARQUIVO_OU_PASTA]` mostra tudo de uma faixa local:
+dados técnicos (codec, qualidade, bitrate real, encoder, MD5 do FLAC),
+tags agrupadas por assunto (o que não couber vai para "Outras tags", nada
+some), capas embutidas, letras (embutida, sincronizada, `.lrc` ao lado),
+diagnóstico, autenticidade e os painéis `COMMENT` e `LINKS`. Sem
+argumento, começa na pasta do `config.ini`. Funciona com FLAC, MP3,
+M4A/ALAC, Ogg Vorbis e Opus.
 
-## Inspect de um link
+| Opção | O que faz |
+| :--- | :--- |
+| `--resumo` | Resume todas as faixas da pasta (formato, qualidade, capa, problemas) sem abrir o navegador |
+| `--auditar` | Com pasta: confere se nome da pasta e comentário batem com a qualidade real do áudio (só leitura; implica `--resumo`) |
+| `--json` | Só o JSON do relatório (para scripts); com pasta, o resumo dela |
+| `--completo` | Também decodifica o áudio inteiro (integridade) e mede volume/pico com o ffmpeg |
+| `--sem-espectro` | Pula a análise espectral de autenticidade (bem mais rápido, ideal no celular) |
+| `--comparar` | Compara o arquivo com o Qobuz e mostra o que o `tags` mudaria (simulação; precisa de login) |
+| `--abrir DESTINO` | Abre no app o link gravado: `qobuz`, `album`, `artista`, `apple` ou `apple-album` (no a-Shell, pelo comando `open`) |
 
-```bash
-qobuz-dl inspect "https://play.qobuz.com/album/..."
-qobuz-dl inspect "https://play.qobuz.com/track/..." --deep
-```
+A análise espectral usa o extra `analyze` (numpy); veja
+[[Instalação-por-dispositivo]].
 
-A saída mostra artista, álbum, faixas, duração, ISRC, gravadora, data e as qualidades oferecidas. Com `--deep`, ele consulta a qualidade real de cada faixa (veja [[Qualidade-real]]) sem baixar o áudio completo.
+## Painel COMMENT destrinchado
 
-Use `--json` para saída estruturada, ideal para scripts:
+O comentário não aparece como bloco único: ganha painel próprio, na mesma
+largura dos demais painéis, com **cada parte na sua linha** e o rótulo em
+`accent_color` — `Fonte:`, `Qualidade:`, `Máx. no Qobuz:`, `Hi-res:`,
+`Duração:`, `Tipo:`, `Lançamento:`, `Trk ID:`, capa, letra e notas do
+usuário — e os links em linhas próprias. Vale para o formato atual (uma
+parte por linha), para o antigo do MP3 (linha única separada por ` | `) e
+para o relatório simples. Linhas suas no comentário (nota pessoal etc.)
+sobrevivem à remontagem; valor existente nunca é apagado com vazio.
 
-```bash
-qobuz-dl inspect <link> --json > album.json
-```
+## Links segmentados dentro do retângulo
 
-## Inspect de arquivo local
+Nos painéis `LINKS` e `COMMENT`, cada link tem rótulo legível
+(`Faixa no Qobuz:`, `Álbum na Apple Music:`) e a URL **quebra visualmente
+para a linha de baixo dentro do retângulo**, sem vazar da borda e sem
+alargar o painel — mesmo em tela estreita de celular. Cada segmento
+visual é um link OSC 8 com o endereço inteiro e o mesmo `id`: tocar ou
+clicar em **qualquer pedaço abre o endereço inteiro**, é um link só,
+partido só na tela, e a concatenação dos segmentos é a URL exata.
 
-```bash
-qobuz-dl inspect ~/Musica/Artista/Album/01\ -\ Faixa.flac
-```
+O mesmo desenho vale para a URL do `sync-playlist`, para o
+`inspect --abrir`, para o perfil que não abriu no `artists` e para os
+links de autorização do OAuth/`tidal-login`. Sem cor/TTY (`NO_COLOR`,
+pipe) ou no modo Atalho do iOS, cada URL sai inteira numa linha só, fora
+do painel, pronta para copiar.
 
-Para arquivos locais, o inspect lê as tags e o cabeçalho do áudio e mostra formato, sample rate, bit depth, duração, capa embutida e a tag `COMMENT`. É a forma rápida de conferir se um download antigo está íntegro e na qualidade esperada. Para varrer a biblioteca inteira, veja [[Biblioteca-e-templates]].
-
-## A tag COMMENT
-
-Ao baixar, o qobuz-dl-ultra grava na tag `COMMENT` um resumo legível, por exemplo:
-
-```text
-Qobuz FLAC 24-bit/96kHz | ISRC USRC12345678 | qobuz-dl-ultra 1.4.2
-```
-
-Ela registra a fonte, a qualidade real entregue e o ISRC, sem expor sua conta ou token. Players e organizadores que leem `COMMENT` mostram essa informação; o comando `retag` (veja [[Biblioteca-e-templates]]) pode regravá-la em arquivos antigos.
-
-## Links especiais
-
-```bash
-qobuz-dl links "https://play.qobuz.com/album/..."
-```
-
-O comando `links` gera formas equivalentes do mesmo conteúdo:
-
-| Formato | Exemplo | Uso |
-|---|---|---|
-| Web | `https://play.qobuz.com/album/...` | Abrir no navegador/app |
-| `qobuz://` | `qobuz://album/...` | Abrir no app do Qobuz, quando suportado |
-| `qobuz-dl://` | `qobuz-dl://album/...` | Atalhos e automações que chamam o qobuz-dl-ultra |
-| `udl://` | `udl://qobuz/album/...` | Orquestrador udl (veja [[Orquestrador-udl]]) |
-| Comando | `qobuz-dl dl <link>` | Colar direto no terminal |
-
-Todos esses formatos também são aceitos como entrada do `dl`, do `inspect` e da fila (veja [[Comandos]]), então você pode guardar links `udl://` em notas, playlists de texto ou scripts e baixar depois.
-
-## Diagnóstico rápido
-
-1. Link não baixa: rode `inspect` para ver se o conteúdo existe na sua região e plano (veja [[Login-e-conta]]).
-2. Qualidade menor que a esperada: `inspect --deep` e [[Qualidade-real]].
-3. Arquivo suspeito: `inspect` local e, para muitos arquivos, `library verify` em [[Biblioteca-e-templates]].
+Os links também são gravados em tags próprias (FLAC:
+`QOBUZ_APP_*_URL`/`APPLE_MUSIC_*_URL`; MP3: frames `WXXX`), acompanhando
+o `COMMENT`; `--no-link-tags` (ou `no_link_tags = true`) desliga.

@@ -1,59 +1,112 @@
 # Solução de problemas
 
-Comece com `qobuz-dl doctor`. O diagnóstico verifica configuração, bancos, Keyring e pasta. Ele não altera nada sem `--fix`; essa opção aplica apenas correções consideradas seguras, como permissão do `config.ini` e criação da pasta de downloads. `doctor --json` fornece saída para análise automatizada.
+Primeiro passo em qualquer aparelho: `qobuz-dl doctor` (diagnóstico de
+ambiente, config, bancos, keyring, pasta e sentinelas; não altera nada
+sem `--fix`, que aplica só correções seguras como permissão do
+`config.ini` e criação da pasta de downloads; `--json` para scripts). Ao pedir ajuda, **nunca cole token, cookie ou URL
+de retorno do OAuth** em chat/issue/print: só o comando, a mensagem de
+erro e nomes de campos, sem query.
 
-## Login e credenciais
+## Login e conta
 
-| Sintoma | O que verificar |
-|---|---|
-| `401 Unauthorized` ou token recusado | Rode `qobuz-dl login` para renovar o fluxo OAuth; ou refaça o método manual com `qobuz-dl auth -l`/`qobuz-dl login --manual`. Confirme assinatura e conexão. |
-| Keyring indisponível em NAS, servidor ou WSL | Configure `disable_keyring = true`; o token é armazenado em `credentials.json` com permissão `0600`. |
-| `config.ini` existe, mas o token não | O arquivo de configuração não transporta o token do Keyring. Autentique a conta novamente no dispositivo de destino. |
-| OAuth aguardando retorno | Em máquina sem navegador/callback local, use `qobuz-dl auth --oauth-no-browser`, autorize no navegador e cole a URL completa de retorno. |
+| Sintoma | O que fazer |
+| :--- | :--- |
+| "Você não está logado." | `qobuz-dl login` (OAuth) — veja [[Login-e-conta]] |
+| `401 Unauthorized` | Token inválido/expirado: `qobuz-dl login` de novo; no Docker, `docker compose run --rm qobuz-dl -r` |
+| OAuth sem URL para copiar (só "conexão realizada") | Aba anônima/privada, sem sessão do Qobuz; o erro de conexão em `localhost:11111` é esperado, copie essa URL |
+| Config copiado de outra máquina "sem o token" | O token estava no keyring da outra máquina: refaça o login (`-r` no Docker) |
+| Headless/NAS/WSL sem keyring | `disable_keyring = true`: token em `credentials.json` (0600), nunca no `config.ini` |
 
-Não envie `credentials.json`, token OAuth, URL de callback ou configuração que exponha credenciais. Veja [[Primeiros passos]] e [`docs/AUTH_OAUTH.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/AUTH_OAUTH.md).
+## Pasta de download
 
-## Pasta e arquivos
+- **a-Shell trocou de container** (reinstalar/atualizar o app): o
+  `directory` com UUID antigo é regravado uma vez como `~/Documents/...`,
+  preservando comentários e ordem, e o aviso some. `~/...` e caminho do
+  container sem `/Documents` resolvem para dentro de `~/Documents`.
+  Destino externo realmente indisponível (iCloud/Arquivos) é preservado
+  sem regravar; `--dry-run`/consultas não gravam nada. `doctor --fix`
+  também aplica. Veja [[Configuração]].
+- **Destino inacessível na hora de baixar**: usa o default canônico só na
+  operação atual (no iOS, normalmente `~/Documents/Qobuz Downloads`),
+  avisando causa e caminho efetivo, sem alterar o `config.ini`. Se nem o
+  default servir, para com mensagem explícita em vez de gravar em outro
+  lugar.
+- **`directory` vazio ou `/`**: recusado com erro claro.
+- **Disco cheio no meio do álbum** (`ENOSPC`): a faixa para com o erro,
+  sem trocar de pasta nem baixar a qualidade; libere espaço e rode o
+  mesmo comando — retoma pelas faixas concluídas, e parcial não vira
+  faixa concluída (`.part` só é promovido após conferir tamanho/HTTP).
+- **Docker: arquivos não aparecem em `musicas`** / `Sem permissão para
+  gravar`: use sempre o Compose do projeto e confira com
+  `docker compose run --rm qobuz-dl doctor`; dentro do container a pasta
+  é `/home/qobuz/QobuzDownloads`. `O assistente precisa de um terminal`:
+  rode uma vez sem `-T`/agendador. `docker: command not found` /
+  `Cannot connect to the Docker daemon`: Docker não instalado ou parado.
 
-| Sintoma | Resolução |
-|---|---|
-| Pasta de download sem permissão | Confirme `directory` com `qobuz-dl config get directory`; revise permissões e montagens. Antes de baixar, o programa cria a pasta escolhida se necessário e testa escrita com um arquivo de prova. |
-| No a-Shell, `~/...` não grava | Use `~/Documents/...` ou `~/...`; o resolvedor do iOS leva caminhos de home para `Documents`. |
-| `icloud:` não encontra destino durante um download | O destino escolhido é tentado primeiro; se não puder ser resolvido, criado ou gravado, o aviso informa a causa e o caminho efetivo do fallback local, apenas nessa operação. No a-Shell, o padrão normalmente é `~/Documents/Qobuz Downloads`, conforme as regras de `QOBUZ_DL_IOS_HOME`. O `config.ini` não muda. `QOBUZ_DL_ICLOUD` precisa apontar para uma pasta iCloud existente. |
-| Arquivos não aparecem no iCloud | Confira o caminho efetivo informado no aviso: o download pode ter ido para `Documents` se o destino iCloud estava indisponível. O app não controla a sincronização nem força o download local dos arquivos; isso depende do iOS, da rede e do espaço disponível. |
-| Destino escolhido e fallback padrão indisponíveis | O programa cria e testa os dois caminhos. Se nenhum puder ser usado, termina com erro explícito que informa as causas; corrija permissões, montagem ou disponibilidade e tente novamente. |
-| `ENOSPC`, quota ou erro de I/O durante a gravação | É falha local de armazenamento, não de rede. A faixa para sem downgrade de qualidade, tentativa segmentada ou troca de pasta. Libere espaço ou corrija o destino e repita o mesmo comando/local; arquivo parcial não conta como concluído. |
-| Arquivo `.part` ou pasta incompleta | Repita o mesmo download; a pasta e o relatório permitem retomar faixas pendentes. Para limpar temporários abandonados, confira `qobuz-dl cleanup` antes de usar `--apagar`. |
+- **Arquivo `.part` ou pasta incompleta**: repita o mesmo download — pasta
+  e relatório retomam as faixas pendentes. Para limpar temporários
+  abandonados, confira `qobuz-dl cleanup` antes de usar `--apagar`.
+- **Arquivos não aparecem no iCloud**: confira o caminho efetivo do aviso
+  — se o destino `icloud:` estava indisponível, o download foi para
+  `Documents` naquela operação. O programa não controla a sincronização
+  nem força o download local; isso depende do iOS, da rede e do espaço.
+  `QOBUZ_DL_ICLOUD` precisa apontar para uma pasta iCloud existente.
+- **Destino escolhido e fallback indisponíveis**: os dois caminhos são
+  criados e testados; se nenhum servir, o erro explícito informa as
+  causas — corrija permissões, montagem ou disponibilidade e tente de
+  novo. Confira `directory` com `qobuz-dl config get directory`.
+- **Docker/SELinux**: `permission denied` em Fedora/RHEL/CentOS pode pedir
+  o rótulo `:z` na montagem do volume (veja
+  [[Instalação-por-dispositivo]]).
 
-## Downloads e qualidade
+## Rede, ritmo e qualidade
 
-- `--dry-run` mostra o que seria processado sem baixar/gravar.
-- Uma faixa indisponível na qualidade pedida pode usar fallback se `allow_quality_fallback` estiver ativado. Use `--no-fallback` para não aceitar nível menor.
-- Use `--delay 1` para sequência com pausa; `--limit-rate 2M` para limitar a banda total.
-- Se uma faixa falhou ou foi pulada, rode `qobuz-dl retry PASTA` para tentar novamente pelo relatório local.
-- `--verify-download` requer FFmpeg. Se o comando não o encontrar, instale a ferramenta do sistema ou não use essa verificação.
-- Use `qobuz-dl inspect arquivo.flac` para conferir formato, tags, capa, letras e informações técnicas.
+- **429 / limite do servidor**: baixe `max_workers`, ligue
+  `adaptive_workers` ou use `limit_rate`/`--limit-rate`; o ritmo de API
+  padrão é `requests_per_minute = 480`. Veja
+  [[Desempenho-e-paralelismo]].
+- **`NO_PROXY` malformado** (ex.: `NO_PROXY=[::1]`): não derruba mais o
+  programa — a criação do cliente repete sem `trust_env` (conexão direta)
+  só nesse caso. Proxy: `--proxy` > `QOBUZ_DL_PROXY` > `proxy` no config >
+  `HTTPS_PROXY`; `socks5://` exige `pip install httpx[socks]`.
+- **Qualidade menor que a pedida**: é o conteúdo real ou fallback — veja
+  [[Qualidade-real]]; `--no-fallback` pula em vez de descer.
+- **Faixas faltando/falhadas**: `qobuz-dl retry` repete as puladas/falhas
+  dos álbuns já baixados (usa o `.report.json` de cada álbum).
 
-As regras de resolução, criação e fallback estão em [[Configuração]] e [[iOS e a-Shell]]. Uma falha local de I/O após o início não muda o destino; retome no mesmo local depois de corrigir o armazenamento.
+## Fila e Atalhos (iOS)
 
-## Fila e Atalhos
+Se `qobuz-dl` não estiver no `PATH` do a-Shell, use
+`python3 -m qobuz_dl ...`. Long Command interrompido à força pode deixar a
+marca de execução ativa por um intervalo: espere cerca de 30 segundos ou
+encerre o a-Shell e tente de novo. A fila recusa um segundo consumidor
+enquanto outra execução a processa; link que falhou: `qobuz-dl fila
+listar` e `qobuz-dl fila repetir`. O banner do Execute Long Command
+precisa do comando `progress` do a-Shell e do app em primeiro plano —
+fluxo completo em [[Instalação-por-dispositivo]].
 
-No a-Shell, use `python3 -m qobuz_dl ...` se o comando não estiver no `PATH`. Um Long Command interrompido à força pode deixar a marca de execução ativa por um intervalo; espere cerca de 30 segundos ou encerre o a-Shell e tente de novo. A fila recusa um segundo consumidor enquanto outra execução a processa. Se um link falhou, consulte `qobuz-dl fila listar` e use `qobuz-dl fila repetir`.
+## Instalação e extras
 
-A ação `Execute Long Command` requer a-Shell e suporte ao comando `progress` para o banner. Mantenha o app em primeiro plano. Veja [[iOS e a-Shell]].
+- **a-Shell**: não instale os extras de recursos; use o que já vem
+  instalado (Pillow incluso) e confira com `doctor`. Atualize o núcleo
+  junto: `pip install -U ultra-core qobuz-dl-ultra`.
+- **`ffmpeg`/`ffprobe`/`fpcalc` ausentes**: são programas do sistema, não
+  vêm pelo pip (verificação de integridade e fingerprint dependem deles).
+- **`accent_color` inválida**: não bloqueia nada (nem o login); vale a cor
+  padrão, com aviso no início e WARN no `doctor`. Nome de cor ou `R;G;B`
+  valem — veja [[Configuração]].
+- **Recurso da master não aparece no `pip install`**: a master acumula
+  melhorias ainda não publicadas — veja [[Estado-master-e-PyPI]].
 
-## Docker
+## Códigos de saída
 
-Para instalar e configurar os volumes desde o início, veja [[Docker]].
-
-| Sintoma | Resolução |
-|---|---|
-| Sem permissão de gravação em `config` ou `musicas` | Use o Compose do projeto e verifique o UID do container e as permissões das pastas montadas. |
-| Assistente exige terminal | Execute uma vez com terminal interativo; comandos sem TTY não podem responder aos prompts iniciais. |
-| Arquivos não aparecem em `musicas` | Confira o destino de `directory` e rode `docker compose run --rm qobuz-dl doctor`. |
-| `permission denied` com SELinux | Configure rótulo de volume adequado, como `:z`, conforme o Compose do projeto. |
-| Docker daemon indisponível | Inicie o serviço Docker e tente de novo. |
+`0` deu certo · `1` falhou no todo ou em parte · `2` uso errado (ação
+desconhecida/argumento que falta) · `130` Ctrl+C.
 
 ## Relatar um problema
 
-Inclua versão (`qobuz-dl --version`), sistema, comando sem segredos e a saída relevante de `qobuz-dl doctor`. Abra uma [issue no repositório](https://github.com/kaduvercosa/qobuz-dl-ultra/issues). Remova tokens, senhas, URLs assinadas e dados pessoais dos registros.
+Inclua versão (`qobuz-dl --version`), sistema, o comando sem segredos e a
+saída relevante de `qobuz-dl doctor`, numa
+[issue no repositório](https://github.com/kaduvercosa/qobuz-dl-ultra/issues).
+Remova tokens, senhas, URLs assinadas/de retorno e dados pessoais dos
+registros — só método, caminho sem query e nomes de campos.

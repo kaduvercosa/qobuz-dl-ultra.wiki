@@ -1,60 +1,72 @@
 # Login e conta
 
-O qobuz-dl-ultra usa a sua conta Qobuz para baixar. O login é feito uma vez por perfil e a sessão fica guardada localmente; você não precisa digitar a senha a cada download.
+Requer assinatura ativa do Qobuz. O login é feito pelo comando `auth`
+(atalhos: `login`, `user`, `account`, `profile`, `me`, `info`):
 
-```bash
-qobuz-dl login
-```
+| Comando | O que faz |
+| :--- | :--- |
+| `qobuz-dl login` | Entra pelo OAuth (página oficial do Qobuz no navegador) |
+| `qobuz-dl auth --oauth` | O mesmo OAuth, explícito |
+| `qobuz-dl auth --oauth-no-browser` | OAuth sem retorno local: mostra o link e aceita a URL de retorno colada (iPad/EC2/servidor sem navegador) |
+| `qobuz-dl login --manual` ou `qobuz-dl auth -l` | E-mail + token do Web Player (fluxo manual) |
+| `qobuz-dl user` | Mostra conta e assinatura (`auth --json` traz o JSON bruto) |
+| `qobuz-dl logout` | Apaga o login salvo neste aparelho (keyring, `credentials.json` e segredo antigo do `config.ini`), sem apagar e-mail nem preferências |
+| `qobuz-dl tidal-login` / `tidal-logout` | Sessão Tidal só leitura (OAuth PKCE, sem escrita) para os recursos cruzados |
 
-O comando pede e-mail e senha (a senha não aparece enquanto você digita), valida com o serviço e salva a sessão no arquivo de configuração do perfil (veja [[Configuracao]]). Opções úteis:
+O assistente de primeira configuração já traz o login embutido (etapa 2,
+com opção de pular e entrar depois); para refazer a configuração:
+`qobuz-dl -r`. Sem login, comandos que exigem conta mostram uma linha
+limpa ("Você não está logado.") e sugerem `qobuz-dl login`, sem traceback.
 
-```bash
-qobuz-dl login --email voce@exemplo.com
-qobuz-dl login --relogin        # refaz o login e renova a sessão
-qobuz-dl login --quality 27     # já define a qualidade padrão
-```
+## OAuth pelo navegador
 
-## Token em vez de senha
+`qobuz-dl auth --oauth` abre a página oficial do Qobuz e aguarda o retorno
+local em `localhost:11111`. No iPad/a-Shell esse retorno também funciona,
+sem colar nada. Se o ambiente não abre navegador nem aceita o callback,
+o programa pede a URL de retorno para colagem manual — é o mesmo fluxo de
+`--oauth-no-browser`:
 
-Quem prefere não digitar a senha no terminal pode usar um token de sessão da própria conta:
+1. Abra o endereço mostrado pelo programa num navegador.
+2. Entre na conta Qobuz e autorize.
+3. Copie a URL completa da barra de endereço após o redirecionamento e
+   cole no terminal. O programa extrai o código sozinho.
 
-```bash
-qobuz-dl login --token <token>
-```
+Se o navegador já estiver logado no Qobuz, a página pode só mostrar
+"Conexão à Qobuz realizada com sucesso" sem gerar a URL com o código:
+abra o endereço numa **aba anônima/privada**, sem sessão. Depois do login
+o navegador tenta abrir `localhost:11111/callback?...` e mostra erro de
+conexão — isso é o esperado; copie essa URL da barra (pode estar sem o
+`http://`) e cole logo: o código é de uso único, expira rápido e **nunca
+deve ser compartilhado** (nem em chat, issue ou print).
 
-Trate o token como senha: quem tiver o token acessa a conta. Nunca cole token em issue, chat, captura de tela ou repositório. Se suspeitar de vazamento, troque a senha da conta e faça `--relogin`.
+## Token manual do Web Player
 
-## Ver a conta
+Alternativa ao OAuth, continua disponível: `qobuz-dl login --manual`
+pede e-mail e o token do navegador (no Web Player logado: F12 →
+Application/Storage → Local Storage de `https://play.qobuz.com` → chave
+`localuser` → campo `token`). Cole o token só no prompt do programa —
+nunca em chat, issue ou arquivo compartilhado. OAuth e manual usam pares
+de credenciais de aplicação diferentes; ao trocar de modo o programa
+atualiza o par sozinho, não copie `APP_ID`/segredo de um modo para outro.
 
-```bash
-qobuz-dl account     # ou: qobuz-dl whoami
-```
+## Onde o login fica guardado
 
-Mostra plano, país, limites e data de expiração da assinatura. A qualidade máxima que você pode baixar depende do plano e do álbum; veja [[Qualidade-real]].
+O token **nunca** fica em texto puro no `config.ini`: vai para o keyring
+do sistema ou, sem keyring (a-Shell/iOS é o padrão, headless/Docker com
+`disable_keyring = true`), para `credentials.json` com permissão `0600`
+ao lado do `config.ini`. Segredo antigo em texto puro no `config.ini`
+migra sozinho na primeira execução (com backup redigido
+`config.ini.bak-migracao`) e sai do arquivo. Nunca compartilhe o
+`credentials.json` nem a pasta de configuração.
 
-## Perfis
+O token só é salvo depois da validação; falha antes disso preserva as
+credenciais anteriores. Não há refresh token reutilizável nesse fluxo:
+se o token for rejeitado ao iniciar um comando que exige login, o
+programa refaz o OAuth uma vez e tenta de novo (falha de rede ou
+assinatura inativa não disparam essa recuperação).
 
-Cada perfil tem login e configuração próprios:
+## Perfis (mais de uma conta)
 
-```bash
-qobuz-dl --perfil trabalho login
-qobuz-dl --perfil trabalho dl <link>
-qobuz-dl profile list
-```
-
-Útil para separar contas, pastas de download ou qualidades. Veja [[Configuracao]].
-
-## Sair e remover a sessão
-
-```bash
-qobuz-dl logout
-```
-
-Remove o token salvo do perfil atual. Os arquivos já baixados não são apagados.
-
-## Segurança
-
-- A configuração pode conter token de sessão: não compartilhe a pasta do perfil nem backups dela (veja [[Configuracao]]).
-- Em relatos de erro, use a saída de `qobuz-dl doctor`, que mascara segredos, e revise antes de colar.
-- Se o login parar de funcionar após trocar a senha ou após muito tempo, rode `qobuz-dl login --relogin`.
-- Erros de região/plano (álbum indisponível no país ou acima do plano) não são erro de login; veja [[Solucao-de-problemas]].
+`--perfil NOME` (ou `QOBUZ_DL_PROFILE`) usa `config.ini`, token e bancos
+separados em `perfis/NOME`; sem a opção, vale o perfil padrão.
+`qobuz-dl config perfis` lista os perfis. Veja [[Configuração]].

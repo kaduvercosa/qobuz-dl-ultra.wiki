@@ -1,98 +1,109 @@
 # Instalação por dispositivo
 
-O qobuz-dl-ultra é um pacote Python publicado no PyPI. Você precisa de Python 3.10 ou mais novo (veja [[Python-3.10-a-3.15]]) e de uma conta Qobuz ativa. A instalação básica é a mesma em todo lugar:
+Requisito: assinatura ativa do Qobuz e Python 3.10–3.15 (exceto Docker,
+que já traz tudo). Depois de instalar, rode `qobuz-dl` uma vez: o
+assistente de 6 etapas abre sozinho (veja [[Configuracao]] e
+[[Login-e-conta]]). `qobuz-dl doctor` mostra o que está disponível no seu
+aparelho; `qobuz-dl update --check` confere se há versão nova. Publicado
+hoje no PyPI: **2.7.8.2** — a master tem melhorias ainda não publicadas
+([[Estado-master-e-PyPI]]).
+
+## Windows, macOS e Linux (PyPI, recomendado)
+
+Com Python 3.10–3.15 instalado, no terminal (PowerShell/Terminal):
 
 ```bash
 pip install qobuz-dl-ultra
-qobuz-dl login
-qobuz-dl dl "https://play.qobuz.com/album/..."
+qobuz-dl
 ```
 
-Abaixo estão as particularidades de cada sistema. Para escolher entre PyPI e master, veja [[Estado-master-e-PyPI]].
+Atualizar: `pip install -U ultra-core qobuz-dl-ultra` (o núcleo anda
+junto; no a-Shell, idem). Também roda como `qdl` ou `python -m qobuz_dl`
+de qualquer pasta.
 
-## Windows
-
-1. Instale o Python de https://www.python.org/downloads/ marcando **Add python.exe to PATH**.
-2. Abra o PowerShell ou o Prompt de Comando:
-
-```powershell
-py -m pip install --upgrade qobuz-dl-ultra
-qobuz-dl login
-```
-
-3. Se `qobuz-dl` não for reconhecido, feche e reabra o terminal ou use `py -m qobuz_dl_ultra`.
-
-Dica: evite pastas sincronizadas em tempo real (OneDrive) para downloads grandes; prefira um disco local e ajuste `download_dir` em [[Configuracao]].
-
-## macOS
-
-```bash
-brew install python   # ou use o Python do python.org
-python3 -m pip install --user qobuz-dl-ultra
-qobuz-dl login
-```
-
-Se o comando não estiver no PATH, adicione `~/Library/Python/3.x/bin` ao PATH ou instale com `pipx`:
-
-```bash
-brew install pipx && pipx ensurepath
-pipx install qobuz-dl-ultra
-```
-
-## Linux (Debian/Ubuntu e derivados)
-
-```bash
-sudo apt update && sudo apt install -y python3 python3-pip pipx
-pipx ensurepath
-pipx install qobuz-dl-ultra
-qobuz-dl login
-```
-
-Em distribuições com Python gerenciado externamente (PEP 668), prefira `pipx` ou um ambiente virtual em vez de `pip install` no sistema:
-
-```bash
-python3 -m venv ~/.venvs/qobuz && ~/.venvs/qobuz/bin/pip install qobuz-dl-ultra
-```
-
-## Android (Termux)
-
-```bash
-pkg update && pkg install python
-pip install qobuz-dl-ultra
-termux-setup-storage
-qobuz-dl login
-```
-
-- Use poucos workers (`--workers 2`) e baixe para o armazenamento interno; cartões SD lentos viram gargalo (veja [[Desempenho-e-paralelismo]]).
-- Mantenha o Termux em primeiro plano ou use `termux-wake-lock` em downloads longos.
-
-## iPhone/iPad (a-Shell)
-
-No iOS, o caminho suportado é o app **a-Shell** (terminal com Python):
+## iPhone/iPad — a-Shell
 
 ```bash
 pip install qobuz-dl-ultra
-qobuz-dl login
+qobuz-dl
 ```
 
-Limitações do iOS: downloads param quando o app vai para segundo plano e o acesso a pastas é restrito ao contêiner do a-Shell/Arquivos. Para bibliotecas grandes, prefira baixar no computador e sincronizar os arquivos.
+- **Não instale os extras de recursos no a-Shell**: use o que já vem
+  instalado (Pillow incluso); `qobuz-dl doctor` confere. Só para rodar os
+  testes do projeto é que entra o `requirements-dev.txt` do repositório
+  (e o `requirements-ashell.txt`/`constraints-ashell.txt` são exclusivos
+  do a-Shell — nunca use no Linux/Docker/CI).
+- Pastas ficam dentro de `Documents`. Se reinstalar/atualizar o a-Shell
+  trocar o container, o caminho antigo do config se autocorrige
+  (`~/Documents/...`) sem perder a pasta — veja [[Configuracao]].
+- Login OAuth funciona no próprio a-Shell; sem retorno local, use
+  `auth --oauth-no-browser` — veja [[Login-e-conta]].
+- Atalho do iOS ("Execute Long Command", `--atalho`): `docs/IOS_ATALHO.md`
+  no repositório; a `fila` guarda os links do Atalho.
 
-## Raspberry Pi e servidores/NAS
+## Android — Termux
 
 ```bash
-python3 -m pip install --user qobuz-dl-ultra
-qobuz-dl login
+pkg install python
+pip install qobuz-dl-ultra
+qobuz-dl
 ```
 
-- Em Pi 3 ou anterior, use `--workers 2` e qualidade 6 (FLAC 16/44.1) para não saturar CPU e rede.
-- Em servidor/NAS, a fila persistente e o agendamento (cron/systemd) funcionam bem; veja [[Comandos]] e [[Desempenho-e-paralelismo]].
-- Guarde a configuração fora de pastas públicas: ela contém o token (veja [[Login-e-conta]]).
+Mesma instalação PyPI; extras só os que o aparelho aceitar (comece sem
+nenhum) e `ffmpeg`/`fpcalc`, quando quiser verificação/fingerprint, são
+programas do sistema, não vêm pelo pip.
 
-## Verificar a instalação
+## NAS/servidor — Docker
+
+A imagem já traz Python, FFmpeg e os extras de capas/velocidade/letras/
+análise. Use **sempre o Compose do projeto** (`docker-compose.yml` +
+`docker/iniciar.py`), na pasta onde eles estão:
 
 ```bash
-qobuz-dl version
-qobuz-dl doctor
+git clone https://github.com/kaduvercosa/qobuz-dl-ultra.git
+cd qobuz-dl-ultra
+docker compose run --rm qobuz-dl dl "https://play.qobuz.com/album/..."
 ```
 
-O `doctor` confere Python, dependências, configuração e acesso à rede, e sugere correções. Se algo falhar, veja [[Solucao-de-problemas]].
+Na primeira execução o assistente abre; na pasta de download aperte Enter
+(o Compose liga `./musicas` e `./config` ao lado do `docker-compose.yml`,
+criadas sozinhas; dentro do container a pasta é
+`/home/qobuz/QobuzDownloads`). Token em `credentials.json` (600) dentro de
+`./config` — nunca compartilhe essa pasta. Atualizar a imagem:
+`docker compose pull`. Problemas comuns: [[Solucao-de-problemas]].
+
+## Código-fonte e modo editável (avançado)
+
+```bash
+git clone https://github.com/kaduvercosa/qobuz-dl-ultra.git
+cd qobuz-dl-ultra
+pip3 install -r requirements.txt   # dependências; rode com python -m qobuz_dl
+pip install -e .                   # editável: qobuz-dl/qdl apontam para o clone
+pip install -e ".[watch,covers]"   # editável com extras
+```
+
+O modo editável roda a **master** (inclui o que ainda não foi publicado) e
+exige o núcleo compatível dela (`ultra-core>=0.9.1,<0.10`); para
+desenvolver/testar: `pip install -r requirements-dev.txt` e
+`pytest -m "not slow"` (guia em `docs/DESENVOLVIMENTO.md`). Não misture
+editável e PyPI no mesmo ambiente sem saber qual está valendo:
+`qobuz-dl --version` + `doctor` mostram o estado.
+
+## Extras opcionais
+
+`pip install "qobuz-dl-ultra[extra]"` (combine com vírgula; mantenha as
+aspas):
+
+| Extra | Para quê |
+| :--- | :--- |
+| `speed` | rapidfuzz + brotli (fuzzy rápido, HTTP comprimido) |
+| `covers` | Pillow (recompactar capa acima de 16 MB do FLAC) |
+| `watch` | watchdog (`watch`/`--watch`) |
+| `duplicates` | pyacoustid (`--find-duplicates`; precisa do `fpcalc`) |
+| `genius` | letras via Genius |
+| `analyze` | numpy (análise espectral no `inspect`) |
+| `enhanced` | aiolimiter (proteção contra rajadas na API) |
+| `all` | todos os acima |
+
+`ffmpeg`/`ffprobe` (verificação de integridade) e `fpcalc` são programas
+do sistema, não vêm pelo pip. No a-Shell, não instale extras (acima).

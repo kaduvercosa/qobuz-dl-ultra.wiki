@@ -1,71 +1,104 @@
 # Canário e CI
 
-O `qobuz-dl-ultra` é mantido com testes automáticos que rodam a cada mudança (CI) e com um **canário**: um teste periódico que verifica se o serviço continua respondendo como esperado. Esta página explica o que cada um faz e como interpretar os resultados.
+## Canário da API do Qobuz
 
-## O que é o canário
+Workflow `canary.yaml`: roda todo dia às 09:00 UTC (~06:00 em Brasília) e
+também pelo botão manual (workflow_dispatch). Dois health-checks:
 
-"Canário" é um alarme antecipado. Em intervalos regulares, um fluxo automático:
+1. `tools/canary_check.py` — extração de app_id/secrets do bundle (sem
+   conta);
+2. `tools/canary_check_busca.py` — login real + busca + metadata de álbum,
+   usando secrets do repositório (conta separada recomendada).
 
-1. Faz chamadas leves e públicas à API (sem baixar música e sem conta);
-2. Confere se as respostas têm o formato esperado (campos, tipos e códigos de status);
-3. Se algo mudou, abre um alerta para o mantenedor investigar antes que os usuários percebam.
+Se qualquer um falhar, o workflow tenta e-mail de alerta (SMTP via
+secrets de e-mail do repositório — o alerta só chega se esses secrets
+estiverem válidos) além da notificação de Actions do GitHub, se ligada
+nas suas configurações. Não trate a ausência de e-mail como prova de que
+o canário passou: confira a aba Actions.
+Falha do canário normalmente significa que o Qobuz mudou algo do lado de
+fora (HTML de login, bundle.js ou formato da resposta). Nunca cole token ou
+cookie em issue/chat para depurar: só método, caminho sem query e nomes de
+campos.
 
-O canário **não** usa credenciais de usuários, **não** baixa faixas e **não** contorna limites: ele só observa a saúde pública do serviço.
+## CI e qualidade (bloqueantes)
 
-## O que o CI testa
+- **Testes**: pytest em Python 3.10–3.15 (Ubuntu) + 3.13 (macOS), com
+  JUnit XML; cobertura com piso de **84%** bloqueando.
+- **Ruff**: `ruff check .` + `ruff format --check .` no repositório inteiro.
+- **mypy**: `python_version = 3.10` no `pyproject.toml`, com
+  `mypy-baseline.txt` obrigatório no CI — erro novo derruba, e baseline
+  ausente também falha (não gera um novo e passa).
+- **Vulture**: código sem uso na confiança 80 bloqueia (`qualidade.yml`,
+  também semanal); falso positivo vai para `tools/vulture_whitelist.py`.
+- **pip-audit** e Dependabot sem auto-merge.
 
-A cada push e pull request, o CI (integração contínua) roda:
-
-- **Testes unitários**: parsers de link, templates, tags, qualidade real, fila e retomada de downloads;
-- **Testes de integração simulados**: respostas gravadas da API, sem rede real, para garantir comportamento estável;
-- **Lint e formatação**: estilo de código consistente;
-- **Matriz de versões**: o pacote é testado em várias versões do Python (veja [[Python-3.10-a-3.15]]);
-- **Build do pacote**: garante que o wheel/sdist gerado instala e o comando `qobuz-dl --version` responde.
-
-## Como ler os selos (badges)
-
-No README do repositório há selos de status:
-
-| Selo | Significado |
-|---|---|
-| CI verde | Todos os testes passaram na última execução |
-| CI vermelho | Algum teste falhou; veja a aba Actions |
-| Canário verde | A API pública respondeu como esperado |
-| Canário vermelho | Mudança detectada na API; investigação em andamento |
-| PyPI | Versão mais recente publicada (veja [[Estado-master-e-PyPI]]) |
-
-## Se o canário ficar vermelho
-
-1. **Não entre em pânico**: geralmente é uma mudança de formato na API que exige ajuste no cliente.
-2. Veja as [issues](https://github.com/kaduvercosa/qobuz-dl-ultra/issues) abertas: provavelmente já há uma sobre o assunto.
-3. Evite atualizar no meio de um download importante; aguarde a correção ou volte para a versão anterior com `pip install qobuz-dl-ultra==<versão>`.
-4. Se você usa a versão `master`, atualize com frequência: correções chegam primeiro lá (veja [[Estado-master-e-PyPI]]).
-
-## Para contribuidores
-
-- Rode os testes localmente antes de abrir o pull request:
-
-```bash
-pip install -e .[dev]
-pytest
-```
-
-- Testes que dependem de rede devem ser marcados e simulados; o CI principal não faz chamadas reais à API.
-- Mudanças no formato de resposta da API devem vir acompanhadas de fixtures atualizadas e, se possível, de um novo caso no canário.
+Merge só com tudo correto: CI verde, apontamentos de review (incl.
+devin-ai) resolvidos ou provados sem defeito e conflitos resolvidos e
+revalidados. Release nova usa só as notas do changelog automático do
+GitHub, sem descrição manual; publicação (tag/PyPI) é decisão separada do
+merge, e o workflow confere tag × `__version__` antes de publicar.
 
 ## Desenvolvimento
-
-O repositório usa Python 3.10+ e testes automatizados. Fluxo recomendado para contribuir:
 
 ```bash
 git clone https://github.com/kaduvercosa/qobuz-dl-ultra.git
 cd qobuz-dl-ultra
 python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-pytest
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
 ```
 
-Antes de abrir um pull request, rode a suíte completa, mantenha compatibilidade com as versões suportadas, adicione testes para correções e atualize a documentação quando comandos ou opções mudarem. Não inclua tokens, cookies, arquivos de configuração pessoais ou áudio protegido por direitos autorais em commits, issues ou fixtures.
+`requirements-dev.txt` instala o projeto em modo editável e as dependências
+de testes. Lint/tipagem completos: `pip install -e ".[dev-full]"`; testes
+de propriedade são extra separado, `pip install -e ".[dev,propriedades]"`,
+em ambiente compatível; recursos opcionais, extra `all` (veja
+[[Instalação-por-dispositivo]]).
 
-Issues devem trazer sistema operacional, versão do Python, versão do qobuz-dl-ultra, comando executado com segredos removidos e saída relevante de `qobuz-dl doctor` ou `--verbose`.
+```bash
+pytest -m "not slow"          # conjunto do CI, sem os testes lentos
+pytest tests/unit/test_db.py  # arquivo específico
+pytest -k playlist            # seleção pelo nome
+pytest -x -q                  # para no primeiro erro
+pytest -n auto                # paraleliza no computador, não no a-Shell
+pytest --cov=qobuz_dl --cov-report=term-missing
+ruff check .
+mypy qobuz_dl                 # no CI, com o baseline obrigatório (acima)
+```
+
+Os testes usam configuração temporária e rede simulada — não devem chamar
+a API real do Qobuz. Confira o resultado completo do pytest, incluindo o
+resumo final.
+
+### a-Shell para desenvolvimento
+
+`requirements-ashell.txt` fixa constraints do a-Shell e instala o checkout
+editável com dependências de desenvolvimento — só dentro do a-Shell,
+nunca em Linux, Docker, PyPI ou CI (`constraints-ashell.txt` reflete um
+ambiente a-Shell específico):
+
+```bash
+python3 -m pip install -r requirements-ashell.txt
+pytest -m "not slow"
+```
+
+Para uso normal, não instale dependências de desenvolvimento nem extras
+desnecessários. No a-Shell, teste que excede o limite registra stacks em
+`travamento.txt`; `QDL_TESTE_LIMITE_S=60` aumenta o limite e `0` desliga.
+
+### Estrutura
+
+- `qobuz_dl/cli/`: parser e despacho de comandos.
+- `qobuz_dl/configuracao/`: opções, perfis, caminhos e validação.
+- `qobuz_dl/downloads/`, `qobuz_dl/rede/`: pipeline de arquivos e HTTP.
+- `qobuz_dl/tags/`, `qobuz_dl/letras/`: metadados, provedores e journals.
+- `qobuz_dl/biblioteca/`: bancos, catálogo e operações da biblioteca.
+- `qobuz_dl/auxiliares/`, `qobuz_dl/ui/`: fila, hooks, diagnóstico e interface.
+- `tests/`: unitários, integração simulada e regressão.
+- `docs/`: referência de comandos, eventos, formatos, iOS e desenvolvimento.
+
+Antes de mexer em fluxos compartilhados com o tidal-dl-ultra via
+ultra-core, leia `SKILL.md`, `docs/DESENVOLVIMENTO.md` e `CHANGELOG.md` no
+repositório. Créditos: o repositório reconhece o projeto original qobuz-dl,
+a reformulação de tags e goodies, o download segmentado e outros
+colaboradores (atribuição completa no README); licença GPL-3.0, ferramenta
+independente sem afiliação ao Qobuz.

@@ -1,64 +1,112 @@
 # Configuração
 
-O arquivo `config.ini` guarda preferências na seção `[qobuz]`. Para localizar e consultar opções:
+Primeira execução abre o assistente em 6 etapas (1 cor de destaque, já
+aplicada e gravada; 2 login embutido — OAuth, e-mail + token ou pular,
+com validação e tentar de novo/trocar; 3 pasta validada; 4 qualidade
+5/6/7/27; 5 nomes de pasta/faixa com exemplo; 6 preferências), com resumo
+e confirmação antes de salvar. Enter aceita o sugerido; interromper
+(Ctrl+C/EOF) sai limpo com 130 e retoma de onde parou. Para refazer:
+`qobuz-dl -r` (parte dos valores atuais e reconhece o login existente).
+
+## Ver e editar sem abrir editor
 
 ```bash
-qobuz-dl config path
-qobuz-dl config
+qobuz-dl config            # show: painel CONFIG (credenciais ocultas)
+qobuz-dl config path       # onde fica o config.ini
 qobuz-dl config get quality
-qobuz-dl config set quality 6
-qobuz-dl config preferencias
+qobuz-dl config set accent_color red   # painel Antes/Agora reais
+qobuz-dl config preferencias           # menu das mais usadas (q descarta)
+qobuz-dl config completar              # acrescenta opções que faltam
+qobuz-dl config reset                  # recria com todas as opções
 qobuz-dl config perfis
 ```
 
-`config set` valida opções e valores conhecidos, conserva comentários existentes e não aceita gravar credenciais. `config reset` recria o arquivo; `config completar` acrescenta as opções padrão ausentes. Um modelo comentado está em [`docs/config.example.ini`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/config.example.ini).
+O `Antes` do `config set` é o valor efetivo que o programa usava
+(inclusive vindo de chave antiga migrada, invertida quando a polaridade
+mudou, ou da seção `[DEFAULT]`); sem valor no arquivo, mostra o padrão
+(`3 (padrão)`) ou `(nova)`. Credenciais e chaves de hooks não passam pelo
+`config set`. Exemplo comentado completo: `docs/config.example.ini` (não
+copie por cima do seu `config.ini`; copie só as linhas que quiser).
 
-## Precedência e nomes compatíveis
+Precedência: flag da linha de comando > variável de ambiente (hooks e
+algumas chaves, ex.: `QOBUZ_DL_PROXY`, `QOBUZ_DL_LIMIT_RATE`,
+`QOBUZ_DL_PROFILE`) > `config.ini` > padrão do programa.
 
-Quando uma opção oferece esses mecanismos, a flag de linha de comando prevalece sobre a variável de ambiente, que prevalece sobre `config.ini`, e depois vem o padrão do programa. A precedência e as variáveis disponíveis podem variar por opção; confira o comentário da chave no modelo ou a ajuda do comando. Os nomes canônicos incluem `quality`, `directory`, `allow_quality_fallback`, `save_lrc`, `lyrics`, `save_cover_file` e `multi_value_tags`. Nomes legados, como `default_quality`, `default_folder`, `no_fallback` e `no_lrc_files`, continuam sendo lidos.
+## Chaves principais
 
-## Opções comuns
+Nomes canônicos (compartilhados com o tidal-dl-ultra) e antigos valem os
+dois — nenhum `config.ini` precisa mudar: `quality`=`default_quality`,
+`directory`=`default_folder`, `allow_quality_fallback` (inverso de
+`no_fallback`), `save_lrc`, `lyrics`, `save_cover_file` (inverso de
+`no_cover`).
 
-| Chave | Função |
-|---|---|
-| `directory` | biblioteca de download; aceita caminho absoluto, `~` e, no a-Shell, os caminhos descritos em [[iOS e a-Shell]] |
-| `quality`, `allow_quality_fallback` | qualidade pedida e comportamento quando não está disponível |
-| `folder_format`, `fallback_folder_format`, `track_format` | modelos de pasta e arquivo; variáveis diferentes para cada um |
-| `multiple_disc_prefix`, `multiple_disc_one_dir`, `multiple_disc_track_format`, `continuous_track_numbers` | organização e numeração multidisco |
-| `lyrics`, `lyrics_providers`, `lyrics_translation_lang`, `lyrics_word_sync`, `embed_lyrics`, `save_lrc` | consulta, idioma e gravação de letras |
-| `save_cover_file`, `embed_art`, `og_cover`, `saved_art_size`, `embedded_art_size` | gravação, fonte e tamanho de capas |
-| `multi_value_tags`, `artists_with_comma`, `musicbrainz` | campos multivalorados, proteção de nomes com vírgulas e IDs MusicBrainz |
-| `max_workers`, `segment_workers`, `download_parts`, `adaptive_workers`, `delay`, `limit_rate` | concorrência e rede |
-| `blacklist` | arquivo de termos para filtrar lançamentos |
-| `since_date`, `before_date` | intervalo de lançamento |
-| `disable_keyring` | guarda o token fora do Keyring, em `credentials.json` com permissão `0600` |
-| `interactive_layout`, `interactive_sort_date`, `interactive_skip_quality` | apresentação e seleção interativas |
-| `proxy` | proxy HTTP(S) ou SOCKS |
+| Chave | Padrão | O que faz |
+| :--- | :--- | :--- |
+| `directory` | pelo assistente (`~/Qobuz Downloads`) | Pasta base dos downloads; `~` e absoluto valem; vazio/`/` é recusado |
+| `quality` | pelo assistente (`-q` sem config: 27) | Qualidade pedida: 5 MP3 320, 6 FLAC 16/44,1, 7 FLAC 24 ≤96 kHz, 27 FLAC 24 >96 kHz — a entregue é a real ([[Qualidade-real]]) |
+| `allow_quality_fallback` | ligado | Aceitar qualidade menor quando a pedida não existe (`false`/`--no-fallback` pula) |
+| `max_workers` | `3` (teto 16) | Faixas em paralelo no lote (1 = sequencial) |
+| `download_parts` | `1` (teto 4) | Conexões por arquivo grande (Range), no orçamento de 16 |
+| `segment_workers` | `0` = automático | Workers de segmento por faixa |
+| `pipeline` | ligado | Pós-processamento sobreposto ao próximo download (`--no-pipeline` desliga) |
+| `adaptive_workers` | desligado | Teto que cai/sobe (AIMD) até `max_workers` |
+| `limit_rate` | vazio | Limite total de banda (`500k`, `2M`, `1.5MiB/s`; 0 desliga) |
+| `requests_per_minute` | `480` | Ritmo máximo de chamadas à API (8/s) |
+| `delay` | — | Espera entre faixas, em segundos (`--delay` manda) |
+| `accent_color` | azul-aço | Cor de destaque: nome (`red`, `vermelho`, `azul`…) ou `R;G;B`; `config set` grava a forma canônica |
+| `folder_format` / `track_format` | ver [[Biblioteca-e-templates]] | Templates de pasta/arquivo |
+| `interactive_layout` | `auto` | `auto`, `cartao`, `compacto` ou `tabela` |
+| `disable_keyring` | `false` (a-Shell: `true`) | Token em `credentials.json` 0600 em vez do keyring |
+| `proxy` | vazio | Proxy de todas as conexões (`http(s)://`, `socks5://`) |
 
-## Destino e fallback de armazenamento
+O token **nunca** fica no `config.ini` (keyring ou `credentials.json`
+0600) — veja [[Login-e-conta]]. Na home/ajuda, só comandos e rótulos
+antes de `:` levam a cor de destaque; explicações na cor padrão.
+`accent_color` inválida não bloqueia: vale a padrão, com aviso e WARN no
+`doctor`.
 
-Para cada download, `-d`/`--directory` tem precedência sobre `directory` no `config.ini`. O programa cria o destino escolhido se ele ainda não existir e testa a escrita gravando e removendo um pequeno arquivo de prova. Uma pasta ausente não provoca fallback enquanto puder ser criada e testada.
+### Outros grupos de chaves
 
-Se o caminho preferido — inclusive um destino local, externo ou `icloud:` — não puder ser resolvido, criado ou gravado, o programa prepara o diretório padrão da plataforma e tenta o download ali. Fora do iOS, esse padrão é `Qobuz Downloads`, relativo ao diretório de trabalho atual. No iOS/a-Shell, vale o resolvedor existente para `QOBUZ_DL_IOS_HOME`; normalmente o caminho efetivo é `~/Documents/Qobuz Downloads`. O aviso informa o motivo e o caminho usado. A troca vale só para aquela operação e não altera `config.ini`.
+| Chaves | Função |
+| :--- | :--- |
+| `multiple_disc_prefix`, `multiple_disc_one_dir`, `multiple_disc_track_format`, `continuous_track_numbers` | Organização e numeração multidisco |
+| `lyrics`, `lyrics_providers`, `lyrics_translation_lang`, `lyrics_word_sync`, `embed_lyrics`, `save_lrc` | Consulta, provedor, idioma e gravação de letras (detalhe em [[Biblioteca-e-templates]]) |
+| `save_cover_file`, `embed_art`, `og_cover`, `saved_art_size`, `embedded_art_size` | Gravação, fonte e tamanho de capas |
+| `multi_value_tags` (canônico), `artists_with_comma`, `musicbrainz` | Tags multivaloradas, nomes com vírgula protegidos e IDs MusicBrainz |
+| `blacklist` | Arquivo de termos que filtram lançamentos |
+| `since_date`, `before_date` | Intervalo de lançamento |
+| `interactive_layout`, `interactive_sort_date`, `interactive_skip_quality` | Apresentação e seleção interativas |
 
-O diretório padrão também é criado e testado. Se não estiver disponível, o comando termina com erro explícito sobre o destino escolhido e o padrão. Uma falha local de I/O depois do início da gravação, como `ENOSPC`, é erro de armazenamento, não de rede: não aciona fallback de qualidade ou download segmentado e não troca nem reinicia o destino. Libere espaço ou corrija o problema e repita o comando no mesmo local; arquivos parciais não contam como faixas concluídas. Para os caminhos `icloud:` e os limites de sincronização do iCloud, veja [[iOS e a-Shell]].
+Nomes legados continuam lidos (ex.: `no_lrc_files` além dos citados
+acima). A precedência e as variáveis disponíveis podem variar por opção —
+confira o comentário da chave em `docs/config.example.ini` ou a ajuda do
+comando. `config set` valida opções e valores conhecidos e conserva os
+comentários existentes do arquivo.
 
-`--no-*` em linha de comando pode prevalecer sobre uma opção de configuração. Formatos, chaves de tags e opções específicas estão em [[Comandos]], [[Tags e capas]] e [[Letras]].
+### Destino: criação, teste e fallback
 
-## Modelos de nomes
+`-d`/`--directory` do download prevalece sobre `directory`. O programa cria
+o destino escolhido se ele não existir e testa a escrita gravando e
+removendo um arquivo de prova; pasta ausente não provoca fallback enquanto
+puder ser criada e testada. Se o caminho preferido (local, externo ou
+`icloud:`) não puder ser resolvido, criado ou gravado, prepara o diretório
+padrão da plataforma e baixa ali só naquela operação, avisando motivo e
+caminho efetivo, sem alterar o `config.ini`: fora do iOS é
+`Qobuz Downloads` relativo à pasta de trabalho atual; no iOS/a-Shell vale
+o resolvedor de `QOBUZ_DL_IOS_HOME` (normalmente
+`~/Documents/Qobuz Downloads`). O padrão também é criado e testado; se
+também indisponível, o comando termina com erro explícito sobre os dois
+destinos. Falha local de I/O depois do início da gravação (ex.: `ENOSPC`)
+é erro de armazenamento, não de rede: não aciona fallback de qualidade
+nem download segmentado e não troca nem reinicia o destino — libere
+espaço/corrija e repita no mesmo local; parcial não conta como concluído.
+`--no-*` na linha de comando pode prevalecer sobre a opção do config.
 
-`-ff`/`--folder-format` e `folder_format` aceitam subpastas com `/`; `-tf`/`--track-format` só nomeia o arquivo. Exemplo:
+### Perfis
 
-```ini
-folder_format = {release_type}/{album_artist} - {album_title} ({year}) [{quality_tag}]
-track_format = {track_number}. {track_title_base} {explicit}
-```
-
-Esses identificadores são ilustrativos; a lista completa por tipo de modelo, as regras de sintaxe e receitas estão em [[Templates]]. A ajuda do comando também mostra as chaves aceitas. A biblioteca existente pode ser renomeada com `organize`; veja [[Biblioteca]].
-
-## Vários perfis
-
-Cada perfil mantém configuração, credenciais, bancos e fila separados. O diretório de músicas é definido na configuração de cada perfil.
+Cada perfil mantém configuração, credenciais, bancos e fila separados (a
+pasta de músicas é a do config de cada perfil); perfil novo abre o
+assistente na primeira utilização:
 
 ```bash
 qobuz-dl --perfil trabalho dl "<URL>"
@@ -66,27 +114,38 @@ qobuz-dl config perfis
 export QOBUZ_DL_PROFILE=trabalho
 ```
 
-`--profile` é o alias em inglês. Um perfil novo inicia o assistente na primeira utilização.
-
-## Variáveis de ambiente
-
-Entre as variáveis documentadas no projeto estão:
+### Variáveis de ambiente
 
 | Variável | Uso |
-|---|---|
-| `CONFIG_DIR` | diretório de configuração |
-| `QOBUZ_DL_PROFILE` | seleciona perfil |
-| `QOBUZ_DL_IOS_HOME` | raiz opcional para caminhos relativos em fluxos iOS |
-| `QOBUZ_DL_ICLOUD` | substitui o caminho detectado para o atalho `icloud:` no a-Shell |
-| `QOBUZ_DL_PROXY` | proxy; a flag prevalece |
-| `QOBUZ_DL_DISABLE_KEYRING` | `1` escolhe arquivo de credenciais; `0` escolhe Keyring |
-| `QOBUZ_DL_LIMIT_RATE` | limite total de velocidade |
-| `QOBUZ_DL_FILA_DIR` | caminho alternativo da fila |
-| `QOBUZ_DL_MXM_TRADUCAO`, `QOBUZ_DL_MXM_ISRC` | desativam consultas específicas do Musixmatch quando definidos como `off` |
-| `QOBUZ_DL_DISABLE_METADATA_CACHE` | `1` desliga o cache de metadados |
+| :--- | :--- |
+| `CONFIG_DIR` | Diretório de configuração |
+| `QOBUZ_DL_PROFILE` | Seleciona o perfil |
+| `QOBUZ_DL_IOS_HOME` | Raiz opcional para caminhos relativos em fluxos iOS |
+| `QOBUZ_DL_ICLOUD` | Substitui o caminho detectado do atalho `icloud:` no a-Shell (pasta existente) |
+| `QOBUZ_DL_PROXY` | Proxy; a flag prevalece |
+| `QOBUZ_DL_DISABLE_KEYRING` | `1` arquivo de credenciais; `0` keyring |
+| `QOBUZ_DL_LIMIT_RATE` | Limite total de velocidade |
+| `QOBUZ_DL_FILA_DIR` | Caminho alternativo da fila |
+| `QOBUZ_DL_MXM_TRADUCAO`, `QOBUZ_DL_MXM_ISRC` | `off` desativa consultas específicas do Musixmatch |
+| `QOBUZ_DL_DISABLE_METADATA_CACHE` | `1` desliga o cache de metadados (leitura, até 12 h) |
 
-Há variáveis adicionais para eventos/hooks, caixas de terminal, iCloud e modo Atalho. Consulte a seção de ambiente do [README](https://github.com/kaduvercosa/qobuz-dl-ultra#-perfis-proxy-limite-de-banda-update-e-autocompletar-novo) e [`docs/EVENTOS_E_HOOKS.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/EVENTOS_E_HOOKS.md).
+Há variáveis adicionais para eventos/hooks, caixas de terminal, iCloud e
+modo Atalho — veja a seção de ambiente do README e
+`docs/EVENTOS_E_HOOKS.md` no repositório.
 
-## Credenciais
+## iOS/a-Shell
 
-O token não deve ser guardado nem compartilhado como parte do `config.ini`. O Keyring do sistema é usado quando disponível. Se desativado ou indisponível, o token fica em `credentials.json` com permissão restrita `0600`. Proteja esse arquivo em backups, volumes e sincronizações. `qobuz-dl config` oculta credenciais; não publique a saída completa de arquivos de configuração.
+Caminhos ficam dentro de `Documents`: `~/...` e absoluto do container sem
+`/Documents` resolvem para `~/Documents` preservando subpastas. Se o
+a-Shell trocar de container e o `directory` apontar para o UUID antigo
+com sufixo `Documents/...`, o programa regrava uma vez como
+`~/Documents/...`, preservando comentários e ordem; destino externo
+realmente indisponível (iCloud/Arquivos) é preservado sem regravar, e
+`--dry-run`/consultas não gravam nada. `doctor --fix` também aplica.
+Destino inacessível na hora de baixar usa o default canônico só naquela
+operação, sem alterar o arquivo — veja [[Solução-de-problemas]].
+
+Proteja `credentials.json` em backups, volumes e sincronizações: o
+`config.ini` copiado sozinho não transporta o token do keyring, e a saída
+de `qobuz-dl config` oculta credenciais — não publique arquivos de
+configuração completos.

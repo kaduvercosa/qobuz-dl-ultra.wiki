@@ -1,62 +1,20 @@
 # Python 3.10 a 3.15
 
-O qobuz-dl-ultra é testado e suportado do Python 3.10 ao 3.15. Esta página explica o que isso significa na prática e como resolver problemas de versão.
+- Suporte declarado: `requires-python >= 3.10`. O a-Shell do iPhone roda
+  3.13; 3.10 é só o piso.
+- Concorrência: `asyncio.TaskGroup` no Python 3.11+ via núcleo
+  `ultra-core`, com caminho manual de reserva no 3.10 — sem erro em nenhuma
+  versão suportada e com o mesmo contrato de cancelamento (Ctrl+C sai 130,
+  sem tarefa órfã).
+- Matriz de CI: 3.10, 3.11, 3.12, 3.13, 3.14 e **3.15** no Ubuntu, mais
+  3.13 no macOS. O Python 3.15 é final desde 2026-10-09 (PEP 790), então
+  entra como versão comum, sem `allow-prereleases`.
+- Dependências com marcadores por versão quando preciso (ex.: `tomli` só
+  abaixo do 3.11; `lyricsgenius` com teto abaixo do 3.11).
+- Ruff com `target-version = py310` e mypy com `python_version = 3.10`
+  no `pyproject.toml` (o job do CI roda em 3.12 filtrando pelo baseline),
+  para o código não usar sintaxe que quebre no 3.10.
 
-## Versões suportadas
-
-| Python | Situação |
-|---|---|
-| 3.9 e anteriores | Não suportado |
-| 3.10 | Suportado (mínimo) |
-| 3.11 | Suportado |
-| 3.12 | Suportado |
-| 3.13 | Suportado |
-| 3.14 | Suportado |
-| 3.15 | Suportado (testado no CI quando disponível) |
-
-O CI roda a suíte de testes nessa matriz a cada mudança (veja [[Canary-e-CI]]), e o pacote no PyPI declara `requires-python >=3.10`.
-
-## Conferir a sua versão
-
-```bash
-python3 --version
-qobuz-dl version
-qobuz-dl doctor
-```
-
-O `doctor` mostra qual Python está executando o qobuz-dl-ultra e avisa se algo estiver fora do suportado.
-
-## Problemas comuns
-
-### "requires a different Python" ao instalar
-
-Seu Python é anterior ao 3.10. Instale uma versão mais nova (veja [[Instalação-por-dispositivo]]) ou use `pipx` com um Python específico:
-
-```bash
-pipx install --python python3.12 qobuz-dl-ultra
-```
-
-### Vários Pythons na máquina
-
-É comum ter `python`, `python3` e versões de gerenciadores (pyenv, conda, Homebrew) ao mesmo tempo. Instale com o mesmo interpretador que vai executar:
-
-```bash
-python3.12 -m pip install qobuz-dl-ultra
-python3.12 -m qobuz_dl_ultra --version
-```
-
-### Python muito novo e dependência sem wheel
-
-Logo após o lançamento de uma versão nova do Python, alguma dependência pode ainda não ter wheel pronta e tentar compilar. Se a instalação falhar por compilação, use a versão anterior do Python (ex.: 3.13 em vez de 3.15) até as dependências acompanharem, e acompanhe as issues do projeto.
-
-### Ambiente gerenciado externamente (PEP 668)
-
-Em Debian/Ubuntu recentes, `pip install` no sistema é bloqueado. Use `pipx` ou ambiente virtual, como em [[Instalação-por-dispositivo]].
-
-## Atualizar
-
-```bash
-pip install --upgrade qobuz-dl-ultra   # ou: pipx upgrade qobuz-dl-ultra
-```
-
-Ao trocar de versão do Python, reinstale o pacote no novo interpretador; a configuração e o login são preservados (veja [[Configuração]]).
+Ao sair um Python novo: acrescentar à matriz do `tests.yml`, ao classifier
+do `pyproject.toml` e a esta página, na mesma fatia — e só declarar suporte
+depois do CI verde na versão nova.

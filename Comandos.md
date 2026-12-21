@@ -1,55 +1,149 @@
 # Comandos
 
-A ajuda incorporada é a referência da versão instalada: `qobuz-dl <comando> -h`. As opções globais `--perfil`, `--proxy`, `--quiet`, `--verbose`, `--no-color`, `--ui`, `--layout` e `--log-level` podem ser usadas com comandos aplicáveis. A referência completa mantida no repositório está em [`docs/COMANDOS.md`](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/COMANDOS.md).
+`qobuz-dl <comando> --help` mostra as opções de cada um (mesmos painéis da
+home — veja [[Home-e-terminal]]). Sem comando, abre a tela inicial ou o
+assistente de primeira configuração, conforme o estado do config.
+Referência completa gerada do parser: `docs/COMANDOS.md` no repositório.
 
-## Fluxo principal
+## Baixar e buscar
 
-| Comando | Uso |
-|---|---|
-| `login` | Configura e valida autenticação; aceita `--email`, `--password`, `--token`, `--app-id`, `--app-secret`, `--quality` e `--relogin`. |
-| `dl` | Baixa URLs, URIs, IDs ou termos de busca; aceita arquivo/lista, `--tipo`, qualidade, `--workers`, `--resume`, `--retry`, `--skip-existing`, `--dry-run`, `--list-only`, `--cover-only`, `--lyrics-only`, `--playlist-delta`, `--watch` e `--watch-interval`. |
-| `fun` | Abre a interface interativa (`--ui textual` ou `--ui legacy`). |
-| `search` | Pesquisa no catálogo (`--tipo`, `--limit`, `--json`, `--no-prompt`, `--play`). |
-| `stream` | Resolve URL de streaming ou baixa uma faixa (`--download`, `--quality`, `--player`, `--play`, `--json`). |
-| `inspect` | Mostra metadados de URL/ID ou arquivo local, incluindo qualidade real com `--deep` quando aplicável. |
-| `links` | Gera `qobuz://`, `qobuz-dl://`, `udl://`, URL web e comandos de terminal. |
+| Comando | Atalhos | O que faz |
+| :--- | :--- | :--- |
+| `dl <URL_OU_ARQUIVO>` | | Baixa álbum, faixa, artista, gravadora ou playlist; aceita arquivo de texto com URLs (`@lista.txt`/`@fila`) |
+| `search` | `interactive`, `i`, `fun` | Busca interativa de faixas/álbuns e baixa na hora |
+| `lucky <BUSCA>` | | Baixa os N primeiros resultados da busca, sem URL |
+| `inspect [ARQUIVO_OU_PASTA]` | | Inspeciona arquivo/pasta local — veja [[Inspect-COMMENT-e-links]] |
+| `retry [PASTA]` | | Repete faixas puladas/falhadas de álbuns já baixados (`.report.json`) |
+| `fila` | | Fila de links do Atalho do iOS: adicionar, listar, nome, repetir, limpar, baixar |
+| `watch [PASTA]` | | Observa a pasta e injeta letras em arquivos novos (extra `watch`; o mesmo que `--watch`) |
 
-## Conta, descoberta e fila
+Uma lista de entrada do `dl` tem uma URL por linha; entradas concluídas
+recebem `[DONE]` e são ignoradas na execução seguinte (retomar lote
+interrompido). `--dry-run` pré-visualiza sem gravar; `--tag-only` reaplica
+tags a arquivos presentes sem baixar áudio. Listas também aceitam
+playlists do Last.fm, localizadas no Qobuz por correspondência aproximada,
+com confirmação dos resultados incertos.
 
-| Comando | Uso |
-|---|---|
-| `account`, `whoami` | Mostra plano, país, limites e expiração da conta. |
-| `favorites` | Lista favoritos e permite `--download`. |
-| `purchases` | Lista compras e permite `--download`. |
-| `discover` | Abre descoberta, charts, novidades e gêneros. |
-| `artist`, `label`, `genre`, `mood`, `playlist`, `radio` | Navegam e baixam coleções do catálogo. |
-| `queue`, `jobs` | Mostram e gerenciam fila persistente; suportam add/list/run/cancel/clear/export/import/retry conforme a ajuda. |
-| `history`, `stats` | Mostram histórico, totais e estatísticas locais. |
-| `completion` | Gera scripts de autocomplete para bash, zsh, fish ou PowerShell. |
+### Filtros e forma do download (`dl`/`search`/`lucky`)
+
+| Opção | Efeito |
+| :--- | :--- |
+| `-q`, `--quality N` | Nível pedido: 5, 6, 7 ou 27 (teto; a entregue é a real — [[Qualidade-real]]) |
+| `--since DATA`, `--before DATA` | Restringe lançamentos ao intervalo; ano isolado representa o ano |
+| `-b`, `--blacklist ARQUIVO` | Pula itens cujo título/versão contenha um termo do arquivo (um por linha, literal, sem distinção de caixa, em limites de palavra; `#` comenta) |
+| `--delay SEGUNDOS` | Espera entre faixas; usa download sequencial |
+| `--max-workers N` (`--concurrency`) | Downloads simultâneos; `1` é sequencial |
+| `--adaptive-workers` | Ajusta trabalhadores após falhas/bons downloads, sem passar do máximo |
+| `--download-parts N` | 1–4 conexões por arquivo; se o servidor não aceitar, volta a uma |
+| `--segment-workers N` | Threads internas do fallback segmentado |
+| `--no-pipeline` | Desliga a sobreposição de pós-processamento com os próximos downloads |
+| `--limit-rate TAXA` | Limita a soma das velocidades (ex.: `2M`) |
+| `--proxy URL` | Proxy HTTP(S) ou SOCKS (SOCKS exige `httpx[socks]`) |
+| `--no-check-storage` | Desliga a checagem de espaço livre (ativa por padrão; antes de cada álbum o programa estima o espaço e interrompe com aviso se não couber) |
+| `--verify-download` | Verifica/decodeia cada faixa com FFmpeg após baixar |
+| `--no-progress` / `--progress-json` | Sem barra de progresso / eventos de progresso em JSON por linha |
+| `--playlist-as-albums` | Faixas da playlist vão para as pastas dos álbuns de origem (sem isso, playlist pode ficar em pasta plana) |
+| `--multiple-disc-one-dir` | Discos múltiplos na pasta-base, sem subpastas de disco |
+| `--continuous-track-numbers` | Numeração contínua nas tags de álbuns multidisco (campos de disco mantidos) |
+
+Exemplo de blacklist (`# versões que não quero`, depois `karaoke`,
+`tribute`, um termo por linha):
+`qobuz-dl dl "<URL da discografia>" --blacklist blacklist.txt`.
+
+### Busca interativa
+
+`search` seleciona álbuns, faixas, artistas, playlists e favoritos no
+terminal: Espaço marca itens para a fila, repetidos são eliminados e uma
+revisão permite remover escolhas antes de baixar; os menus voltam à
+categoria ou iniciam outra pesquisa. `--ui` controla a densidade e
+`--layout`/`interactive_layout` escolhe tabela, cartões ou compacto,
+adaptados à largura. `lucky` baixa sem abrir o seletor. Detalhe:
+`docs/MODO_INTERATIVO.md`. Metadados de leitura podem ser reutilizados por
+até 12 horas para reduzir chamadas repetidas (tokens, credenciais e URLs
+assinadas não entram no cache); `QOBUZ_DL_DISABLE_METADATA_CACHE=1`
+desativa. Relatórios incrementais mantêm progresso por faixa e geram o
+relatório HTML ao fim do álbum.
+
+## Conta e configuração
+
+| Comando | Atalhos | O que faz |
+| :--- | :--- | :--- |
+| `auth` | `login`, `user`, `account`, `profile`, `me`, `info` | Conta/assinatura; `login` entra por OAuth, `login --manual` por e-mail + token — veja [[Login-e-conta]] |
+| `logout` | | Apaga o login salvo neste aparelho |
+| `tidal-login` / `tidal-logout` | | Sessão Tidal só leitura para os recursos cruzados |
+| `config` | `cfg` | `show` (padrão), `path`, `get CHAVE`, `set CHAVE VALOR`, `reset`, `completar`, `perfis`, `preferencias` — veja [[Configuração]] |
+| `doctor` | `check` | Diagnóstico de ambiente/config/bancos (`--fix`, `--json`) |
+| `update` | `upgrade` | Confere o PyPI e atualiza pelo jeito certo (pip, pipx, Docker, a-Shell); `--check` só confere |
+| `completion bash\|zsh\|fish` | | Autocompletar do shell (o shell é obrigatório) |
 
 ## Biblioteca e manutenção
 
-| Comando | Uso |
-|---|---|
-| `library scan/list/duplicates/organize/verify/repair` | Indexa, lista, encontra duplicados, reorganiza, verifica integridade e repara biblioteca. |
-| `organize`, `dedupe`, `retag`, `verify`, `repair`, `clean`, `scan` | Atalhos diretos para operações de biblioteca. |
-| `convert` | Converte arquivos locais entre formatos. |
-| `normalize` | Aplica normalização de loudness/ReplayGain quando suportada. |
-| `cover`, `lyrics`, `booklet` | Baixam ou reparam capa, letras e encartes. |
-| `sync`, `backup`, `restore`, `export`, `import` | Sincronizam/exportam/importam dados locais e configurações. |
-| `config`, `profile`, `doctor`, `update`, `version` | Configuração, perfis, diagnóstico, atualização e versão. |
-| `cache`, `logs`, `temp`, `db`, `migrate` | Gerenciam cache, logs, temporários, banco local e migrações. |
+| Comando | Atalhos | O que faz |
+| :--- | :--- | :--- |
+| `tags [PASTA]` | | Regrava tags/capas (`--report`, `--offline`, `--limit`, ReplayGain) |
+| `lyrics [PASTA]` | | Letras/traduções retroativas (`--force`, `--limit`) |
+| `scan [PASTA]` | `library-scan` | Casa a pasta com o catálogo e grava sentinelas |
+| `library` | `lib` | Catálogo local; `library review` audita sem alterar |
+| `organize [PASTA]` | `rename` | Reaplica templates sem rede (`--dry-run`, `--undo`) |
+| `artists` | `artist-review` | Checklist/revisão de artistas seguidos |
+| `stats` | | Estatísticas da biblioteca e dos downloads |
+| `duplicates [PASTA]` | `dups` | Duplicadas (`--mover`/`--desfazer`, `--por-isrc`, `--versoes`) |
+| `cleanup [PASTA]` | `clean` | Temporários e pastas vazias (simula; `--apagar` remove) |
+| `sync-db [PASTA]` | | Restaura IDs já baixados no banco (o mesmo que `--sync-db`) |
+| `sync-favorites` | `sf` | Favoritos da conta × catálogo local |
+| `sync-playlist <URL>` | `sp` | Pasta local × playlist do Qobuz |
+| `import-playlist` / `export-playlist` | `ip` / — | Importa (ListenBrainz/Deezer/TIDAL/arquivo) / exporta manifesto JSON |
 
-> Alguns comandos dependem de extras opcionais ou de recursos da conta. Se um comando não aparecer na sua instalação, atualize o pacote e confira `qobuz-dl --help`.
+### Importar e exportar playlists
 
-## Exemplos
+`import-playlist` lê arquivos TXT/CSV/JSON exportados de serviços de
+música ou links **públicos** do ListenBrainz, Deezer e TIDAL (links
+privados não são importados). O matching usa ISRC quando disponível e pode
+pedir confirmação de correspondências incertas; `--auto` aceita
+automaticamente a partir do limiar da ajuda do comando e `--dry-run`
+mostra o matching sem baixar nem criar playlist no Qobuz. Playlist TIDAL
+por link exige seu próprio Client ID configurado e `qobuz-dl tidal-login`
+(acesso de leitura). Spotify, Apple Music e YouTube Music não são
+importados por link: exporte a playlist a CSV/JSON e importe o arquivo.
+`export-playlist URL --output arquivo.json` salva um manifesto de
+metadados da playlist Qobuz (`--force` substitui destino existente); o
+manifesto pode ser importado pelo tidal-dl-ultra.
 
 ```bash
-qobuz-dl login
-qobuz-dl dl "https://play.qobuz.com/album/..." --quality 27
-qobuz-dl dl --file links.txt --workers 4 --resume
-qobuz-dl search "artist:Radiohead album:OK Computer" --tipo album
-qobuz-dl inspect "https://play.qobuz.com/track/..." --deep
-qobuz-dl library verify ~/Music --deep
-qobuz-dl doctor
+qobuz-dl import-playlist --dry-run lista.csv
+qobuz-dl import-playlist --dry-run "<link público>"
+qobuz-dl export-playlist "<URL de playlist Qobuz>" --output mix.ultra.json
 ```
+
+Opções de nomes/tags nos downloads: `-ff`/`--folder-format`,
+`-tf`/`--track-format` (variáveis em [[Biblioteca-e-templates]]);
+`--multi-tags`, `--with-credits`, `--booklet-only` (arte, encarte e PDFs
+de goodies sem áudio), `--no-lrc-files`, `--no-embed-lyrics`,
+`--no-replaygain-tag`, `--musicbrainz`, `--og-cover`, `--no-cover` e cada
+`--no-…-tag` desligando a tag correspondente.
+
+Detalhe da manutenção em [[Biblioteca-e-templates]].
+
+## Flags globais
+
+Valem antes do comando (`qobuz-dl -v stats`) e, as de saída, também depois:
+`--version`, `-r`/`--reset` (cria/reseta o config), `-p`/`--purge` (apaga o
+banco de IDs), `--sync-db PASTA`, `--find-duplicates PASTA` (fingerprint,
+extra `duplicates` + `fpcalc`), `--watch PASTA`, `-sc`/`--show-config`,
+`-v`/`--verbose`, `--quiet`, `--no-color` (respeita `NO_COLOR`), `--ui`,
+`--layout` (também `--interactive-layout`), `--log-level`,
+`--perfil NOME` (também `--profile`), `--proxy URL`. Nos downloads,
+`--max-workers` também responde por `--concurrency`.
+
+## Códigos de saída
+
+`0` deu certo · `1` falhou no todo ou em parte · `2` uso errado
+(argumento obrigatório ausente ou ação inválida) · `10` `update --check`
+encontrou versão mais nova (resultado de verificação) · `130` Ctrl+C.
+Condições próprias: `doctor` retorna `1` se uma verificação FAIL;
+`fila baixar` retorna `1` se algum link falhar ou a fila estiver ocupada.
+O contrato da versão instalada está em `qobuz-dl <comando> -h`.
+
+Regras que valem em tudo: a qualidade mostrada é a **real do conteúdo**
+([[Qualidade-real]]) e valor existente nunca é apagado com vazio — só
+substituído por valor novo.

@@ -1,38 +1,77 @@
-# qobuz-dl-ultra
+# qobuz-dl-ultra — Wiki
 
-Ferramenta de linha de comando para baixar e organizar áudio do Qobuz em MP3 320 ou FLAC Lossless e Hi-Res. Funciona em computadores, servidores/NAS e, com limitações próprias do iOS, no a-Shell. É necessária uma assinatura ativa do Qobuz; o projeto é independente e não tem afiliação com o serviço.
+Baixe músicas Lossless e Hi-Res do Qobuz com metadados completos, letras,
+capas, ReplayGain e organização de biblioteca. Comandos: `qobuz-dl` ou
+`qdl` (também `python -m qobuz_dl`). Requer assinatura ativa do Qobuz e
+Python 3.10–3.15 (exceto Docker, que já traz tudo). Projeto
+independente, sem afiliação com o Qobuz; use de acordo com os termos do
+serviço e a legislação aplicável. Licença GPL-3.0 (créditos completos no
+README do repositório).
+
+- **Publicado no PyPI: 2.7.8.2.** A branch `master` acumula melhorias
+  ainda **não publicadas** (pool com backpressure e desempenho paralelo,
+  `inspect` com `COMMENT` destrinchado e links segmentados, home com logo
+  em destaque e versão em cinza centrada, autocorreção de pasta iOS,
+  `accent_color` por nome) — o `pip install` ainda não as traz. Detalhe
+  honesto em [[Estado-master-e-PyPI]].
+- Núcleo compartilhado `ultra-core` com os programas irmãos
+  (tidal-dl-ultra, amazon-music-ultra, deezer-dl-ultra) e o orquestrador
+  `udl`/`ultra-dl` (mergeado no núcleo, ainda não publicado).
+- A qualidade mostrada é sempre a **real do conteúdo**, nunca o teto do
+  nível configurado — veja [[Qualidade-real]].
 
 ## Comece
 
 ```bash
-pip install qobuz-dl-ultra
+python -m pip install qobuz-dl-ultra
 qobuz-dl login
-qobuz-dl dl "https://play.qobuz.com/album/..."
+qobuz-dl dl "<URL do Qobuz>"
 ```
 
-- Instalação por sistema: [[Instalação-por-dispositivo]] e [[Instalação]]
-- Login, token e conta: [[Login-e-conta]]
-- Todos os comandos: [[Comandos]]
-- Configuração e perfis: [[Configuração]]
+`dl` aceita álbum, faixa, artista, gravadora, playlist e arquivo de texto
+com uma URL por linha; `--dry-run` simula sem gravar e entradas concluídas
+de uma lista são marcadas `[DONE]` e ignoradas na execução seguinte.
+Detalhes em [[Comandos]] e [[Login-e-conta]].
 
-## Recursos
+## Páginas
 
-- Download paralelo e retomável de faixas, álbuns, playlists, artistas, gravadoras, gêneros, favoritos e compras.
-- Interface interativa no terminal (`fun`), busca, streaming, fila persistente, histórico e estatísticas.
-- Tags, capas, encartes, letras sincronizadas, COMMENT com qualidade real e verificação de integridade.
-- Biblioteca local com scan, organização, deduplicação, retag, reparo e conversão.
-- Links `qobuz://`, `qobuz-dl://` e `udl://`, além do orquestrador [[Orquestrador-udl]].
+- [[Instalação-por-dispositivo]] — iPhone/iPad (a-Shell, iCloud, Atalhos
+  e fila), Android (Termux), Windows, macOS, Linux, Docker/NAS (volumes,
+  permissões, backup), código-fonte editável e extras opcionais.
+- [[Login-e-conta]] — OAuth, token manual, onde o login fica, perfis.
+- [[Comandos]] — todos os comandos, atalhos, flags globais e códigos de
+  saída.
+- [[Home-e-terminal]] — home/logo/versão cinza, ajuda, painéis e cor.
+- [[Configuração]] — assistente de 6 etapas, `config.ini`, chaves.
+- [[Qualidade-real]] — pedida × entregue, álbum misto, pasta `[FLAC 24/96]`.
+- [[Inspect-COMMENT-e-links]] — `inspect`, painel `COMMENT` e links OSC 8
+  segmentados dentro do retângulo.
+- [[Biblioteca-e-templates]] — catálogo/scan/favoritos, tags e capas,
+  letras, templates (variáveis e exemplos), eventos/hooks.
+- [[Desempenho-e-paralelismo]] — downloads paralelos, pipeline, partes,
+  segmentos e como ajustar sem estourar conexão/disco.
+- [[Orquestrador-udl]] — um comando só para Qobuz/Tidal pela URL.
+- [[Python-3.10-a-3.15]] — versões suportadas e matriz de CI.
+- [[Canário-e-CI]] — canário diário da API, CI/qualidade, desenvolvimento
+  (checkout, testes, a-Shell) e releases.
+- [[Estado-master-e-PyPI]] — o que está publicado × o que só está na master.
+- [[Solução-de-problemas]] — login, pasta, rede, Docker e códigos de saída.
 
-## Guias
+A referência detalhada continua no repositório: `README.md`, `CHANGELOG.md`
+e `docs/` (COMANDOS gerado do parser, BIBLIOTECA, FUNCIONALIDADES,
+TEMPLATES, EVENTOS_E_HOOKS, IOS_ATALHO, MODO_INTERATIVO, API_QOBUZ,
+AUTH_OAUTH, config.example.ini). Esta wiki resume e aponta; em
+divergência, vale o repositório na mesma versão.
 
-- [[Qualidade-real]]
-- [[Biblioteca-e-templates]]
-- [[Desempenho-e-paralelismo]]
-- [[Inspect-COMMENT-e-links]]
-- [[Home-e-terminal]]
-- [[Python-3.10-a-3.15]]
-- [[Canary-e-CI]]
-- [[Estado-master-e-PyPI]]
-- [[Solução-de-problemas]]
+## Limites importantes
 
-> Use apenas com a sua conta e respeite os termos do Qobuz e os direitos autorais. Não compartilhe credenciais ou tokens.
+Downloads exigem login e rede. Recursos que dependem de FFmpeg, Pillow,
+`fpcalc` ou extras Python só funcionam com os requisitos instalados. No
+iOS, o sistema pode suspender o a-Shell em segundo plano — downloads
+longos ficam em primeiro plano. Atalhos e caminhos externos (iCloud) não
+sincronizam configuração, credenciais, bancos nem fila entre dispositivos.
+
+## Projetos relacionados e referências
+
+- [Repositório do qobuz-dl-ultra](https://github.com/kaduvercosa/qobuz-dl-ultra) · [PyPI](https://pypi.org/project/qobuz-dl-ultra/) · [tidal-dl-ultra](https://github.com/kaduvercosa/tidal-dl-ultra) · [ultra-core](https://github.com/kaduvercosa/ultra-core)
+- No repositório: [FUNCIONALIDADES](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/FUNCIONALIDADES.md), [COMANDOS](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/COMANDOS.md), [TEMPLATES](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/TEMPLATES.md), [MODO_INTERATIVO](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/MODO_INTERATIVO.md), [EVENTOS_E_HOOKS](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/EVENTOS_E_HOOKS.md), [IOS_ATALHO](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/IOS_ATALHO.md), [BIBLIOTECA](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/BIBLIOTECA.md), [AUTH_OAUTH](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/AUTH_OAUTH.md) e [DESENVOLVIMENTO](https://github.com/kaduvercosa/qobuz-dl-ultra/blob/master/docs/DESENVOLVIMENTO.md).

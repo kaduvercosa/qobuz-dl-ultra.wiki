@@ -1,63 +1,62 @@
 # Desempenho e paralelismo
 
-Baixar um álbum Hi-Res pode significar centenas de megabytes. O `qobuz-dl-ultra` baixa várias faixas ao mesmo tempo, retoma de onde parou e evita baixar de novo o que já está íntegro. Esta página explica como ajustar a velocidade sem sobrecarregar a rede, o disco ou a conta.
+Como o download paralelo funciona na master (pós-2.7.8.2, ainda não
+publicado — veja [[Estado-master-e-PyPI]]):
 
-## Workers: downloads simultâneos
+- **Pool com backpressure**: número fixo de workers consumindo fila limitada
+  (`workers × 2`) do núcleo `ultra-core`; lote enorme não enfileira tudo de
+  uma vez nem cria uma tarefa por faixa. `max_workers` (padrão 3, teto 16) é
+  o teto de faixas simultâneas — e vale no total, mesmo com lotes simultâneos
+  (semáforo compartilhado entre chamadas).
+- **Pipeline**: ao terminar de baixar, a faixa libera a vaga de rede e segue
+  para o pós (tags, capa, letras, verificação) em vagas próprias
+  (até 4). A próxima faixa já começa; o teto de downloads não muda.
+- **Partes por arquivo** (`download_parts`, padrão 1, teto 4): arquivo
+  grande baixa em faixas Range paralelas, dentro de um orçamento total de
+  16 conexões dividido entre as faixas simultâneas — subir `max_workers`
+  reduz as partes por arquivo em vez de multiplicar conexões.
+- **Segmentos**: janela deslizante — um segmento lento não segura os outros
+  workers; teto de `2 × workers` segmentos em memória, decrypt ao chegar e
+  gravação em ordem, sem acumular a faixa inteira na memória.
+- **Escrita**: fluxo único com escritor coalescido (blocos de 1 MiB, fila
+  limitada; a rede não espera a escrita de cada pedaço) e partes gravando
+  com `os.pwrite` num arquivo só, sem seek compartilhado.
+- **Pós dentro da faixa**: letras do Qobuz (original + tradução em
+  paralelo) e lista completa de faixas são pré-buscadas junto do download;
+  verificação de integridade e probe de qualidade rodam sobrepostos. O pool
+  pesado (tags/verificação) é dimensionado pela CPU (piso 4, teto 8).
+- **Cliente HTTP único** reutilizado (HTTP/2 quando o extra `h2` está
+  instalado), keepalive alinhado às conexões (32/32), chunk de 1 MiB,
+  escrita e digest fora do event loop, pools de threads separados para
+  trabalho pesado e para letras (teto 3, por causa do limite 429 dos
+  provedores), varredura de pasta com leitura de tags em paralelo e barra
+  de progresso com redraw no máximo 10×/s.
+- **API com ritmo**: `requests_per_minute` padrão 480 protege contra rajadas.
 
-```bash
-qobuz-dl dl <link> --workers 4
-```
+## Como ajustar
 
-- `--workers N` define quantas faixas baixam em paralelo (padrão: `4`,
-  configurável em [Configuração](Configuracao)).
-- Mais workers ajudam em conexões rápidas e álbuns com muitas faixas.
-- Workers demais podem saturar Wi-Fi, disco lento (HD mecânico,
-  cartão SD) e gerar erros de limite de requisições.
+- Rede rápida e disco rápido: suba `max_workers` aos poucos (ex.: 5–8) e,
+  para álbuns Hi-Res grandes, `download_parts = 2`–`4`. Observe se o ganho
+  continua; além do ponto de saturação só aumenta espera e risco de 429.
+- a-Shell/iPhone: mantenha perto do padrão (3). O limite ali é CPU
+  (tags/remux), disco do aparelho e arquivos abertos, não a rede.
+- `adaptive_workers = true` deixa o teto cair pela metade em falha/limite do
+  servidor e subir de volta aos poucos, nunca acima do `max_workers`.
+- `limit_rate` limita a banda total quando você precisa da rede para outra
+  coisa.
 
-Valores sugeridos:
+## Limites honestos
 
-| Cenário | Workers |
-| --- | --- |
-| Conexão lenta ou instável | `1`–`2` |
-| Uso típico em banda larga | `4` |
-| Fibra rápida + SSD | `6`–`8` |
-| Raspberry Pi / Android / Termux | `2`–`3` |
+Paralelismo tira tempo ocioso; não acelera CDN lenta, limite de banda,
+rate limit da API, disco/iCloud lento nem provedor de letra em cooldown.
+A qualidade entregue continua sendo a real do conteúdo, e tags/pastas não
+mudam com nenhum ajuste de desempenho.
 
-## Retomada e verificação
+## Medido (benchmark offline)
 
-- Downloads interrompidos são retomados com `--resume` (padrão ligado):
-  o arquivo parcial é aproveitado em vez de recomeçar do zero.
-- Faixas já baixadas e íntegras são puladas (`--skip-existing`), então
-  repetir o mesmo comando é seguro e rápido.
-- A integridade é conferida ao final de cada faixa; arquivo corrompido
-  é baixado de novo automaticamente, com novas tentativas (`--retry`).
-
-## Gargalos comuns
-
-1. **Rede**: Hi-Res 24/192 gera arquivos grandes; a velocidade final é
-   limitada pela sua conexão e pela rota até o servidor.
-2. **Disco**: gravar muitas faixas em paralelo em HD mecânico ou cartão
-   SD pode ser mais lento que baixar em sequência. Reduza os workers.
-3. **Antivírus/indexadores**: em Windows, a varredura em tempo real da
-   pasta de downloads pode atrasar a gravação das tags.
-4. **Limite de requisições**: erros repetidos de "too many requests"
-   indicam excesso de paralelismo; reduza os workers e aguarde alguns
-   minutos (veja [Solução de problemas](Solucao-de-problemas)).
-
-## Filas grandes
-
-Para listas longas (playlists grandes, discografias), prefira a fila
-persistente descrita em [Comandos](Comandos): ela sobrevive a
-interrupções, permite pausar/retomar e mostra o progresso geral sem
-manter o terminal aberto o tempo todo.
-
-```bash
-qobuz-dl queue add <link1> <link2> <link3>
-qobuz-dl queue run --workers 4
-```
-
-## Medindo o resultado
-
-Ao final, o resumo mostra faixas baixadas, puladas e com erro, além do
-tempo total. Para estatísticas acumuladas da biblioteca, veja os
-comandos `history` e `stats` em [Comandos](Comandos).
+`tools/benchmark_desempenho.py` no repositório mede o desenho com latência
+simulada (sem rede real), antes/depois na mesma máquina: fluxo único
+16 MiB em pedaços de 16 KiB 0,058 s → 0,017 s; partes ×4 0,079 s →
+0,012 s; segmentos com um lento por janela 1,259 s → 0,672 s; pool pesado
+0,202 s → 0,102 s; varredura de 240 arquivos 0,503 s → 0,065 s; barra
+2.000 redraws → 2. São tetos do desenho, não promessa em rede real.

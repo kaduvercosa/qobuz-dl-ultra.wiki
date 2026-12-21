@@ -1,68 +1,39 @@
-# Canary e CI
+# Canário e CI
 
-O `qobuz-dl-ultra` é mantido com testes automáticos que rodam a cada mudança (CI) e com um **canary**: um teste periódico que verifica se o serviço continua respondendo como esperado. Esta página explica o que cada um faz e como interpretar os resultados.
+## Canário da API do Qobuz
 
-## O que é o canary
+Workflow `canary.yaml`: roda todo dia às 09:00 UTC (~06:00 em Brasília) e
+também pelo botão manual (workflow_dispatch). Dois health-checks:
 
-"Canary" (canário) é um alarme antecipado. Em intervalos regulares, um fluxo automático:
-
-1. Faz chamadas leves e públicas à API (sem baixar música e sem
+1. `tools/canary_check.py` — extração de app_id/secrets do bundle (sem
    conta);
-2. Confere se as respostas têm o formato esperado (campos, tipos e
-   códigos de status);
-3. Se algo mudou, abre um alerta para o mantenedor investigar antes
-   que os usuários percebam.
+2. `tools/canary_check_busca.py` — login real + busca + metadata de álbum,
+   usando secrets do repositório (conta separada recomendada).
 
-O canary **não** usa credenciais de usuários, **não** baixa faixas e **não** contorna limites: ele só observa a saúde pública do serviço.
+Se qualquer um falhar, o workflow tenta e-mail de alerta (SMTP via
+secrets de e-mail do repositório — o alerta só chega se esses secrets
+estiverem válidos) além da notificação de Actions do GitHub, se ligada
+nas suas configurações. Não trate a ausência de e-mail como prova de que
+o canário passou: confira a aba Actions.
+Falha do canário normalmente significa que o Qobuz mudou algo do lado de
+fora (HTML de login, bundle.js ou formato da resposta). Nunca cole token ou
+cookie em issue/chat para depurar: só método, caminho sem query e nomes de
+campos.
 
-## O que o CI testa
+## CI e qualidade (bloqueantes)
 
-A cada push e pull request, o CI (integração contínua) roda:
+- **Testes**: pytest em Python 3.10–3.15 (Ubuntu) + 3.13 (macOS), com
+  JUnit XML; cobertura com piso de **84%** bloqueando.
+- **Ruff**: `ruff check .` + `ruff format --check .` no repositório inteiro.
+- **mypy**: `python_version = 3.10` no `pyproject.toml`, com
+  `mypy-baseline.txt` obrigatório no CI — erro novo derruba, e baseline
+  ausente também falha (não gera um novo e passa).
+- **Vulture**: código sem uso na confiança 80 bloqueia (`qualidade.yml`,
+  também semanal); falso positivo vai para `tools/vulture_whitelist.py`.
+- **pip-audit** e Dependabot sem auto-merge.
 
-- **Testes unitários**: parsers de link, templates, tags, qualidade
-  real, fila e retomada de downloads;
-- **Testes de integração simulados**: respostas gravadas da API, sem
-  rede real, para garantir comportamento estável;
-- **Lint e formatação**: estilo de código consistente;
-- **Matriz de versões**: o pacote é testado em várias versões do
-  Python (veja [Python 3.10 a 3.15](Python-3.10-a-3.15));
-- **Build do pacote**: garante que o wheel/sdist gerado instala e o
-  comando `qobuz-dl-ultra --version` responde.
-
-## Como ler os selos (badges)
-
-No README do repositório há selos de status:
-
-| Selo | Significado |
-| --- | --- |
-| CI verde | Todos os testes passaram na última execução |
-| CI vermelho | Algum teste falhou; veja a aba Actions |
-| Canary verde | A API pública respondeu como esperado |
-| Canary vermelho | Mudança detectada na API; investigação em andamento |
-| PyPI | Versão mais recente publicada (veja [Estado, master e PyPI](Estado-master-e-PyPI)) |
-
-## Se o canary ficar vermelho
-
-1. **Não entre em pânico**: geralmente é uma mudança de formato na
-   API que exige ajuste no cliente.
-2. Veja as [issues](https://github.com/kaduvercosa/qobuz-dl-ultra/issues)
-   abertas: provavelmente já há uma sobre o assunto.
-3. Evite atualizar no meio de um download importante; aguarde a
-   correção ou volte para a versão anterior com
-   `pip install qobuz-dl-ultra==<versão>`.
-4. Se você usa a versão `master`, atualize com frequência: correções
-   chegam primeiro lá (veja [Estado, master e PyPI](Estado-master-e-PyPI)).
-
-## Para contribuidores
-
-- Rode os testes localmente antes de abrir o pull request:
-
-```bash
-pip install -e .[dev]
-pytest
-```
-
-- Testes que dependem de rede devem ser marcados e simulados; o CI
-  principal não faz chamadas reais à API.
-- Mudanças no formato de resposta da API devem vir acompanhadas de
-  fixtures atualizadas e, se possível, de um novo caso no canary.
+Merge só com tudo correto: CI verde, apontamentos de review (incl.
+devin-ai) resolvidos ou provados sem defeito e conflitos resolvidos e
+revalidados. Release nova usa só as notas do changelog automático do
+GitHub, sem descrição manual; publicação (tag/PyPI) é decisão separada do
+merge, e o workflow confere tag × `__version__` antes de publicar.

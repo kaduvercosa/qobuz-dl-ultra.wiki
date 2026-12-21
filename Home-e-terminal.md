@@ -1,52 +1,51 @@
-# qobuz-dl-ultra
+# Home e terminal
 
-**qobuz-dl-ultra** é um downloader de linha de comando para o Qobuz, escrito em Python, que baixa álbuns, faixas, playlists e discografias com a sua conta, organizando os arquivos com tags completas, capas e letras. Ele foi feito para ser rápido, retomável e seguro para bibliotecas grandes.
+`qobuz-dl` sem argumentos (e `qobuz-dl --help`/`-h`) abre a tela inicial;
+se a configuração ainda não existe ou está incompleta, abre o assistente
+de primeira configuração (veja [[Configuração]]). `qdl` e
+`python -m qobuz_dl` são o mesmo programa.
 
-> ⚠️ Use apenas com a sua própria conta e respeite os termos do serviço e os direitos dos artistas. Baixe somente conteúdo que você tem direito de acessar.
+## Desenho da home
 
-## Começo rápido
+Mesmo desenho do tidal-dl-ultra: **logo em bloco na cor de destaque**
+(`accent_color`) e, logo abaixo dele, a **versão em cinza e centrada**
+(`qobuz-dl vX`); depois linha em branco, `Uso:`, início rápido e comandos
+em painéis. Sem cor/TTY (`NO_COLOR`, pipe), a versão sai centrada em texto
+puro, sem ANSI.
 
-```bash
-pip install qobuz-dl-ultra
-qobuz-dl login
-qobuz-dl dl "https://play.qobuz.com/album/..."
-```
+Regra de cor em toda a interface: só **comandos e rótulos antes de `:`**
+levam a cor de destaque; explicações e valores ficam na cor padrão do
+terminal. Painéis têm largura única adaptada à tela (`min(72, terminal-1)`
+no resumo), sem estourar no celular/a-Shell.
 
-1. Instale pelo PyPI (veja [[Instalacao-por-dispositivo]] para Windows, macOS, Linux, Android/Termux e outros).
-2. Faça login uma vez (veja [[Login-e-conta]]).
-3. Cole um link de álbum, faixa, playlist ou artista e baixe.
+## Ajuda por comando
 
-Sem argumentos, `qobuz-dl fun` abre a interface interativa no terminal; veja [[Comandos]].
+`qobuz-dl <comando> --help` usa os mesmos painéis: **Uso** (com exemplo
+pronto), **Argumentos** e **Opções**. Nos comandos de download (`dl`,
+`search`, `lucky`) as opções vêm separadas por assunto, na ordem de uso
+(busca → qualidade → pastas e nomes → letras → tags → créditos, depois
+capa, discos e saída); a ajuda do `dl`/`search` termina com o painel
+**Chaves de formato** (`-ff`/`-fbff`/`-tf`). Com 96+ colunas as opções
+ficam em duas colunas; em tela estreita viram cartões empilhados.
+Referência completa gerada do parser: `docs/COMANDOS.md` no repositório.
 
-## O que ele faz
+## Download e resumo
 
-- Baixa em MP3 320 ou FLAC Hi-Res até 24-bit/192 kHz, conforme o seu plano e a disponibilidade do álbum (veja [[Qualidade-real]]).
-- Baixa várias faixas em paralelo, retoma downloads interrompidos e pula o que já está íntegro (veja [[Desempenho-e-paralelismo]]).
-- Nomeia pastas e arquivos por templates, embute capa e letras e grava tags completas (veja [[Biblioteca-e-templates]]).
-- Inspeciona links e arquivos locais, gera links `qobuz://`/`udl://` e diagnostica a biblioteca (veja [[Inspect-COMMENT-e-links]]).
-- Organiza, verifica, repara e deduplica uma biblioteca existente, sempre com `--dry-run` antes (veja [[Biblioteca-e-templates]]).
-- Funciona sozinho ou como parte do orquestrador **udl**, junto com o tidal-dl-ultra (veja [[Orquestrador-udl]]).
+- Árvore de downloads paralelos com o mesmo índice em todo lugar, sempre
+  com zero à esquerda: álbum de 1 disco `[01/03]`, vários discos
+  `[01.01]`, faixa avulsa `[03/12]` (total conhecido) e playlist
+  `[01/20]`.
+- Resumo final no desenho único: itens resumidos (primeiros 5 +
+  `… e mais N faixas`; falhas e puladas sempre todas, com motivo),
+  qualidade real agrupada e decimais com vírgula (`9,8 MB/s`).
+- Sem login: uma linha limpa e o comando sugerido, sem traceback.
+- Ctrl+C sai com código 130, sem tarefa órfã.
 
-## Documentação nesta wiki
+## Densidade, layout e cor
 
-| Página | Assunto |
-|---|---|
-| [[Instalacao-por-dispositivo]] | Instalação em cada sistema e dispositivo |
-| [[Login-e-conta]] | Login, token, perfis e segurança da conta |
-| [[Comandos]] | Todos os comandos e opções principais |
-| [[Configuracao]] | Arquivo de configuração, chaves e variáveis de ambiente |
-| [[Qualidade-real]] | Qualidades, Hi-Res e o que realmente foi baixado |
-| [[Biblioteca-e-templates]] | Templates, organização, reparo e duplicados |
-| [[Desempenho-e-paralelismo]] | Workers, retomada e gargalos |
-| [[Inspect-COMMENT-e-links]] | Inspect, tag COMMENT e links especiais |
-| [[Orquestrador-udl]] | Uso junto com o tidal-dl-ultra via udl |
-| [[Python-3.10-a-3.15]] | Versões do Python suportadas |
-| [[Canary-e-CI]] | Testes automáticos e monitoramento da API |
-| [[Estado-master-e-PyPI]] | PyPI ou master: qual instalar |
-| [[Solucao-de-problemas]] | Erros comuns e como resolver |
-
-## Ajuda e problemas
-
-- Rode `qobuz-dl doctor` para um diagnóstico local.
-- Consulte [[Solucao-de-problemas]] antes de abrir uma issue.
-- Abra issues em https://github.com/kaduvercosa/qobuz-dl-ultra/issues sem colar tokens ou senhas.
+`--ui auto|compact|comfortable` (densidade; `auto` detecta a largura) e
+`--layout auto|cartao|compacto|tabela` (seletor interativo;
+`interactive_layout` no `config.ini`). `--no-color`/`NO_COLOR` desliga as
+cores ANSI; `-v`/`--quiet`/`--log-level` controlam o diagnóstico. A cor de
+destaque aceita nome (`red`, `vermelho`, `azul`…) ou `R;G;B` — veja
+[[Configuração]].

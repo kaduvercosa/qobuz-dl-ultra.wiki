@@ -1,57 +1,42 @@
-# Estado, master e PyPI
+# Estado: master × PyPI
 
-Há duas formas de instalar o qobuz-dl-ultra: pelo PyPI, com versões numeradas e testadas, ou direto da branch `master` do GitHub, com as correções mais recentes. Esta página explica a diferença e ajuda a escolher.
+> Conferido em 2026-12-21 contra a branch `master` do GitHub
+> (`kaduvercosa/qobuz-dl-ultra`, commit `fc2193dd`, merge do PR #78) e o
+> PyPI. Esta página envelhece: em divergência, valem o `CHANGELOG.md` do
+> repositório e a página do pacote no PyPI.
 
-## PyPI (recomendado para a maioria)
+## Publicado (o que o `pip install` entrega)
 
-```bash
-pip install qobuz-dl-ultra
-pip install --upgrade qobuz-dl-ultra
-```
+- **qobuz-dl-ultra 2.7.8.2** no PyPI (seção datada de 2026-12-19 no
+  `CHANGELOG.md`). É a instalação recomendada em todos os dispositivos —
+  veja [[Instalação-por-dispositivo]].
+- O núcleo compartilhado publicado é o **ultra-core 0.9.1**.
 
-- Versões numeradas (ex.: `1.4.2`), com notas de lançamento.
-- Passou pelo CI completo e pelo canary antes de publicar.
-- Atualização controlada: você decide quando subir de versão.
-- É a forma recomendada em [[Instalacao-por-dispositivo]].
+## Master (mergeado, ainda NÃO publicado)
 
-Veja a versão instalada e se há atualização:
+A `master` continua declarando `__version__ = "2.7.8.2"` e acumula a seção
+**Não lançado** do `CHANGELOG.md` — ou seja, quem instala pelo PyPI
+**ainda não tem** estas melhorias, e a home mostra a mesma versão:
 
-```bash
-qobuz-dl version
-qobuz-dl update --check
-```
+- Pool de downloads com backpressure sobre o ultra-core 0.9.1
+  (`ultra-core>=0.9.1,<0.10` no `pyproject.toml` da master) e desempenho
+  dos downloads paralelos — veja [[Desempenho-e-paralelismo]].
+- `inspect` com painel `COMMENT` destrinchado e links segmentados OSC 8
+  dentro do retângulo — veja [[Inspect-COMMENT-e-links]].
+- Home igual ao tidal: logo em `accent_color`, versão em cinza centrada
+  abaixo — veja [[Home-e-terminal]].
+- Autocorreção da pasta de container iOS antigo; `config set` mostrando o
+  Antes real; `accent_color` por nome de cor; `NO_PROXY` malformado sem
+  derrubar o programa.
+- Portões de qualidade bloqueantes e Python 3.15 na matriz de CI — veja
+  [[Canário-e-CI]] e [[Python-3.10-a-3.15]].
+- O orquestrador `udl`/`ultra-dl` está mergeado no ultra-core, mas também
+  **não publicado** — veja [[Orquestrador-udl]].
 
-## master (correções mais recentes)
-
-```bash
-pip install "git+https://github.com/kaduvercosa/qobuz-dl-ultra.git@master"
-```
-
-- Recebe correções assim que são mescladas, antes da próxima versão do PyPI.
-- Útil quando a API muda e o canary aponta problema (veja [[Canary-e-CI]]).
-- Pode conter mudanças em andamento; o CI roda a cada commit, mas o risco é maior que o do PyPI.
-- Para voltar ao PyPI: `pip install --force-reinstall qobuz-dl-ultra`.
-
-## Qual escolher?
-
-| Situação | Escolha |
-|---|---|
-| Uso normal, biblioteca grande | PyPI |
-| Erro novo após mudança da API | master, até sair a correção no PyPI |
-| Testar um recurso recém-anunciado | master |
-| Servidor/automação estável | PyPI com versão fixada |
-
-Fixar versão em automação:
-
-```bash
-pip install "qobuz-dl-ultra==1.4.2"
-```
-
-## Como saber o estado do projeto
-
-- **Selos no README**: CI, canary e versão do PyPI (veja [[Canary-e-CI]]).
-- **Releases**: notas de cada versão no GitHub e no PyPI.
-- **Issues**: problemas conhecidos e pedidos de recurso.
-- **`qobuz-dl doctor`**: diagnóstico local da sua instalação (veja [[Comandos]]).
-
-Se algo quebrou depois de atualizar, volte uma versão e abra uma issue com a saída do `doctor` (sem tokens; veja [[Login-e-conta]]).
+Para usar a master antes da publicação, só em modo editável a partir do
+clone (veja [[Instalação-por-dispositivo]]), sabendo que é código em
+andamento. Publicação (tag, release, PyPI) é decisão separada do merge;
+quando sair, as notas da release são as do changelog automático do
+GitHub, sem descrição manual, e o workflow confere tag × `__version__`
+antes de publicar. Ao publicar, esta página deve ser refeita na mesma
+fatia.
