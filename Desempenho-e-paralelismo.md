@@ -60,3 +60,46 @@ simulada (sem rede real), antes/depois na mesma máquina: fluxo único
 0,012 s; segmentos com um lento por janela 1,259 s → 0,672 s; pool pesado
 0,202 s → 0,102 s; varredura de 240 arquivos 0,503 s → 0,065 s; barra
 2.000 redraws → 2. São tetos do desenho, não promessa em rede real.
+
+## Capa reutilizada por álbum (com aviso)
+
+O reuso segue o tipo do download: **álbum** busca a capa uma vez e
+reutiliza os mesmos bytes em todas as faixas; **playlist** agrupa as
+faixas pelo álbum de origem (12 faixas de 3 álbuns = 3 buscas de capa,
+não 12); **faixa avulsa** busca só a dela. Faixas paralelas do mesmo
+álbum compartilham a mesma busca em voo, o cache do lote tem teto de
+memória (despeja o álbum concluído mais antigo) e falha de busca não
+fica cacheada — a próxima faixa tenta de novo.
+
+Quando há reuso, o terminal **avisa uma única vez por álbum** que a
+capa do álbum está sendo reutilizada em todas as faixas (na playlist,
+uma vez por álbum agrupado), sem repetir a nota de capa em cada faixa.
+Faixa avulsa não mostra aviso de reuso e mantém o rótulo normal da
+fonte da capa. A fonte e a qualidade da capa não mudam com o reuso —
+veja [[Biblioteca-e-templates]].
+
+## Menos requisições repetidas
+
+- URLs de download e leituras de metadados idênticas pedidas ao mesmo
+  tempo compartilham uma chamada só à API; o stream já obtido na sonda
+  do álbum/faixa é reaproveitado no download (URL fresca só em fallback
+  de qualidade, segmentado ou falha da reaproveitada, que renova uma
+  vez).
+- O lote inteiro usa um cliente HTTP compartilhado, com keepalive entre
+  faixas e álbuns; ele só fecha quando o último item termina, e cancelar
+  um álbum não derruba os vizinhos.
+- Prefetch dos metadados do próximo álbum/faixa durante a espera da
+  vaga; `--delay` é uma espera por faixa, sem dupla contagem.
+- Download segmentado amostra o tamanho com no máximo 6 requisições
+  HEAD; a estatística final usa os bytes reais transferidos.
+- Executores dedicados para escrita, pós-processamento, varredura e
+  letras, em vez de disputar o executor padrão; MP3 grava tags e capa
+  num save só quando a capa é JPEG/PNG legível (FLAC mantém o segundo
+  save de vendor/padding); histórico, índice da biblioteca e registro
+  de playlist gravam em lote (uma transação); `sync`, duplicatas e
+  retroativos de tags/letras leem em janela paralela, um job por
+  arquivo.
+
+> Estado: capa por tipo e os itens desta seção são da fatia de
+> desempenho pós-2.7.8.2, ainda **não publicada** no PyPI — veja
+> [[Estado-master-e-PyPI]].

@@ -21,6 +21,10 @@ A `master` continua declarando `__version__ = "2.7.8.2"` e acumula a seção
 - Pool de downloads com backpressure sobre o ultra-core 0.9.1
   (`ultra-core>=0.9.1,<0.10` no `pyproject.toml` da master) e desempenho
   dos downloads paralelos — veja [[Desempenho-e-paralelismo]].
+- Fatia de desempenho restante pós-2.7.8.2 (capa reutilizada por álbum
+  com aviso único, dedup de chamadas, cliente HTTP do lote, prefetch,
+  SQLite em lote), também ainda não publicada — o `pip install` ainda
+  não a traz; confira o `CHANGELOG.md` para o estado exato do merge.
 - `inspect` com painel `COMMENT` destrinchado e links segmentados OSC 8
   dentro do retângulo — veja [[Inspect-COMMENT-e-links]].
 - Home igual ao tidal: logo em `accent_color`, versão em cinza centrada

@@ -13,6 +13,10 @@ Mesmo desenho do tidal-dl-ultra: **logo em bloco na cor de destaque**
 em painéis. Sem cor/TTY (`NO_COLOR`, pipe), a versão sai centrada em texto
 puro, sem ANSI.
 
+A home do orquestrador `udl` segue o mesmo desenho (logo `ULTRA`/`CORE`
+em destaque, versão do ultra-core em cinza abaixo) — veja
+[[Orquestrador-udl]].
+
 Regra de cor em toda a interface: só **comandos e rótulos antes de `:`**
 levam a cor de destaque; explicações e valores ficam na cor padrão do
 terminal. Painéis têm largura única adaptada à tela (`min(72, terminal-1)`

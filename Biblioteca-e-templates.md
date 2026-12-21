@@ -151,7 +151,10 @@ textual sozinha não basta para substituir sem prova. Sem correspondência
 confiável, mantém a capa do Qobuz ou a local existente. `og_cover = false`
 escolhe só a do Qobuz; `--no-cover` desativa a busca de arte;
 `saved_art_size`/`embedded_art_size` controlam o tamanho da capa gravada e
-da embutida. O Pillow (extra `covers`) recompõe arte acima do limite de
+da embutida. No download, a capa é buscada uma vez por álbum e
+reutilizada nas faixas dele (playlist agrupa por álbum; faixa avulsa
+busca só a dela), com aviso único por álbum no terminal — veja
+[[Desempenho-e-paralelismo]]. O Pillow (extra `covers`) recompõe arte acima do limite de
 16 MB do bloco FLAC; sem Pillow, o FFmpeg disponível pode permitir a
 recompactação alternativa.
 

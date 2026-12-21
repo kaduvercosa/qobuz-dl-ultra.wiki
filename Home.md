@@ -11,7 +11,8 @@ README do repositório).
 - **Publicado no PyPI: 2.7.8.2.** A branch `master` acumula melhorias
   ainda **não publicadas** (pool com backpressure e desempenho paralelo,
   `inspect` com `COMMENT` destrinchado e links segmentados, home com logo
-  em destaque e versão em cinza centrada, autocorreção de pasta iOS,
+  em destaque e versão em cinza centrada, capa reutilizada por álbum
+  com aviso único, autocorreção de pasta iOS,
   `accent_color` por nome) — o `pip install` ainda não as traz. Detalhe
   honesto em [[Estado-master-e-PyPI]].
 - Núcleo compartilhado `ultra-core` com os programas irmãos
@@ -49,8 +50,10 @@ Detalhes em [[Comandos]] e [[Login-e-conta]].
 - [[Biblioteca-e-templates]] — catálogo/scan/favoritos, tags e capas,
   letras, templates (variáveis e exemplos), eventos/hooks.
 - [[Desempenho-e-paralelismo]] — downloads paralelos, pipeline, partes,
-  segmentos e como ajustar sem estourar conexão/disco.
-- [[Orquestrador-udl]] — um comando só para Qobuz/Tidal pela URL.
+  segmentos, capa reutilizada por álbum e como ajustar sem estourar
+  conexão/disco.
+- [[Orquestrador-udl]] — um comando só para Qobuz/Tidal pela URL, com
+  `udl search` perguntando Qobuz, Tidal ou Ambos e home com logo/versão cinza.
 - [[Python-3.10-a-3.15]] — versões suportadas e matriz de CI.
 - [[Canário-e-CI]] — canário diário da API, CI/qualidade, desenvolvimento
   (checkout, testes, a-Shell) e releases.

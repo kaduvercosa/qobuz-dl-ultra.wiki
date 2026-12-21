@@ -1,7 +1,8 @@
 # Python 3.10 a 3.15
 
-- Suporte declarado: `requires-python >= 3.10`. O a-Shell do iPhone roda
-  3.13; 3.10 é só o piso.
+- Suporte declarado: `requires-python >= 3.10`, com classifiers de
+  3.10 a 3.15 no `pyproject.toml`. O a-Shell do iPhone roda 3.13; 3.10
+  é só o piso.
 - Concorrência: `asyncio.TaskGroup` no Python 3.11+ via núcleo
   `ultra-core`, com caminho manual de reserva no 3.10 — sem erro em nenhuma
   versão suportada e com o mesmo contrato de cancelamento (Ctrl+C sai 130,

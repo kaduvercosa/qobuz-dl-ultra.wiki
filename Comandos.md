@@ -58,7 +58,9 @@ revisão permite remover escolhas antes de baixar; os menus voltam à
 categoria ou iniciam outra pesquisa. `--ui` controla a densidade e
 `--layout`/`interactive_layout` escolhe tabela, cartões ou compacto,
 adaptados à largura. `lucky` baixa sem abrir o seletor. Detalhe:
-`docs/MODO_INTERATIVO.md`. Metadados de leitura podem ser reutilizados por
+`docs/MODO_INTERATIVO.md`. Para buscar o mesmo lançamento nos dois
+catálogo pela plataforma escolhida, use `udl search` (pergunta Qobuz, Tidal ou Ambos) ou `udl comparar` nos dois
+do orquestrador — veja [[Orquestrador-udl]]. Metadados de leitura podem ser reutilizados por
 até 12 horas para reduzir chamadas repetidas (tokens, credenciais e URLs
 assinadas não entram no cache); `QOBUZ_DL_DISABLE_METADATA_CACHE=1`
 desativa. Relatórios incrementais mantêm progresso por faixa e geram o
