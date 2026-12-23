@@ -56,8 +56,10 @@ dois — nenhum `config.ini` precisa mudar: `quality`=`default_quality`,
 | `accent_color` | azul-aço | Cor de destaque: nome (`red`, `vermelho`, `azul`…) ou `R;G;B`; `config set` grava a forma canônica |
 | `folder_format` / `track_format` | ver [[Biblioteca-e-templates]] | Templates de pasta/arquivo |
 | `interactive_layout` | `auto` | `auto`, `cartao`, `compacto` ou `tabela` |
-| `disable_keyring` | `false` (a-Shell: `true`) | Token em `credentials.json` 0600 em vez do keyring |
-| `proxy` | vazio | Proxy de todas as conexões (`http(s)://`, `socks5://`) |
+| `disable_keyring` | `false` (a-Shell: `true`) | Token em `credentials.json` 0600 em vez do keyring (o `keyring` é extra opcional desde a 2.7.12; sem ele, arquivo 0600 com aviso) |
+| `proxy` | vazio | Proxy de todas as conexões (`http(s)://`, `socks5://` sem instalar nada a mais) |
+| `lyrics_auto_translation` | `false` | Tradução automática de letras (opt-in, 2.7.12): ligada, envia as linhas ao Google Tradutor web e só entra sem tradução humana; `COMMENT` marca `tradução automática` |
+| `notificar` | `false` | Notificação de fim de download (opt-in; ou `dl --notificar`) |
 
 O token **nunca** fica no `config.ini` (keyring ou `credentials.json`
 0600) — veja [[Login-e-conta]]. Na home/ajuda, só comandos e rótulos
@@ -70,7 +72,7 @@ antes de `:` levam a cor de destaque; explicações na cor padrão.
 | Chaves | Função |
 | :--- | :--- |
 | `multiple_disc_prefix`, `multiple_disc_one_dir`, `multiple_disc_track_format`, `continuous_track_numbers` | Organização e numeração multidisco |
-| `lyrics`, `lyrics_providers`, `lyrics_translation_lang`, `lyrics_word_sync`, `embed_lyrics`, `save_lrc` | Consulta, provedor, idioma e gravação de letras (detalhe em [[Biblioteca-e-templates]]) |
+| `lyrics`, `lyrics_providers`, `lyrics_translation_lang`, `lyrics_auto_translation`, `lyrics_word_sync`, `embed_lyrics`, `save_lrc` | Consulta, provedor, idioma, tradução automática opt-in e gravação de letras (detalhe em [[Biblioteca-e-templates]]) |
 | `save_cover_file`, `embed_art`, `og_cover`, `saved_art_size`, `embedded_art_size` | Gravação, fonte e tamanho de capas |
 | `multi_value_tags` (canônico), `artists_with_comma`, `musicbrainz` | Tags multivaloradas, nomes com vírgula protegidos e IDs MusicBrainz |
 | `blacklist` | Arquivo de termos que filtram lançamentos |

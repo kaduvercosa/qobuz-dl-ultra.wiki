@@ -1,7 +1,7 @@
 # Desempenho e paralelismo
 
-Como o download paralelo funciona na master (pós-2.7.8.2, ainda não
-publicado — veja [[Estado-master-e-PyPI]]):
+Como o download paralelo funciona (publicado desde a 2.7.9 e presente
+na 2.7.12 atual; estado master × PyPI em [[Estado-master-e-PyPI]]):
 
 - **Pool com backpressure**: número fixo de workers consumindo fila limitada
   (`workers × 2`) do núcleo `ultra-core`; lote enorme não enfileira tudo de
@@ -25,8 +25,8 @@ publicado — veja [[Estado-master-e-PyPI]]):
   paralelo) e lista completa de faixas são pré-buscadas junto do download;
   verificação de integridade e probe de qualidade rodam sobrepostos. O pool
   pesado (tags/verificação) é dimensionado pela CPU (piso 4, teto 8).
-- **Cliente HTTP único** reutilizado (HTTP/2 quando o extra `h2` está
-  instalado), keepalive alinhado às conexões (32/32), chunk de 1 MiB,
+- **Cliente HTTP único** reutilizado (HTTP/2 e SOCKS pelo
+  `httpx[http2,socks]` do núcleo), keepalive alinhado às conexões (32/32), chunk de 1 MiB,
   escrita e digest fora do event loop, pools de threads separados para
   trabalho pesado e para letras (teto 3, por causa do limite 429 dos
   provedores), varredura de pasta com leitura de tags em paralelo e barra
@@ -100,6 +100,6 @@ veja [[Biblioteca-e-templates]].
   retroativos de tags/letras leem em janela paralela, um job por
   arquivo.
 
-> Estado: capa por tipo e os itens desta seção são da fatia de
-> desempenho pós-2.7.8.2, ainda **não publicada** no PyPI — veja
+> Estado: capa por tipo e os itens desta seção estão publicados no
+> PyPI (desde a 2.7.9, presentes na **2.7.12** atual) — veja
 > [[Estado-master-e-PyPI]].

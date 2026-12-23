@@ -38,7 +38,7 @@ com confirmação dos resultados incertos.
 | `--segment-workers N` | Threads internas do fallback segmentado |
 | `--no-pipeline` | Desliga a sobreposição de pós-processamento com os próximos downloads |
 | `--limit-rate TAXA` | Limita a soma das velocidades (ex.: `2M`) |
-| `--proxy URL` | Proxy HTTP(S) ou SOCKS (SOCKS exige `httpx[socks]`) |
+| `--proxy URL` | Proxy HTTP(S) ou SOCKS (`socks5://` funciona sem instalar nada a mais) |
 | `--no-check-storage` | Desliga a checagem de espaço livre (ativa por padrão; antes de cada álbum o programa estima o espaço e interrompe com aviso se não couber) |
 | `--verify-download` | Verifica/decodeia cada faixa com FFmpeg após baixar |
 | `--no-progress` / `--progress-json` | Sem barra de progresso / eventos de progresso em JSON por linha |
@@ -73,10 +73,10 @@ relatório HTML ao fim do álbum.
 | `auth` | `login`, `user`, `account`, `profile`, `me`, `info` | Conta/assinatura; `login` entra por OAuth, `login --manual` por e-mail + token — veja [[Login-e-conta]] |
 | `logout` | | Apaga o login salvo neste aparelho |
 | `tidal-login` / `tidal-logout` | | Sessão Tidal só leitura para os recursos cruzados |
-| `config` | `cfg` | `show` (padrão), `path`, `get CHAVE`, `set CHAVE VALOR`, `reset`, `completar`, `perfis`, `preferencias` — veja [[Configuração]] |
+| `config` | `cfg` | `show` (padrão), `path`, `get CHAVE`, `set CHAVE VALOR`, `reset`, `completar`, `perfis`, `preferencias`, `backup` (sem segredos, sem sobrescrever) — veja [[Configuração]] |
 | `doctor` | `check` | Diagnóstico de ambiente/config/bancos (`--fix`, `--json`) |
 | `update` | `upgrade` | Confere o PyPI e atualiza pelo jeito certo (pip, pipx, Docker, a-Shell); `--check` só confere |
-| `completion bash\|zsh\|fish` | | Autocompletar do shell (o shell é obrigatório) |
+| `completion bash\|zsh\|fish\|powershell\|pwsh` | | Autocompletar do shell (o shell é obrigatório) |
 
 ## Biblioteca e manutenção
 
@@ -85,8 +85,8 @@ relatório HTML ao fim do álbum.
 | `tags [PASTA]` | | Regrava tags/capas (`--report`, `--offline`, `--limit`, ReplayGain) |
 | `lyrics [PASTA]` | | Letras/traduções retroativas (`--force`, `--limit`) |
 | `scan [PASTA]` | `library-scan` | Casa a pasta com o catálogo e grava sentinelas |
-| `library` | `lib` | Catálogo local; `library review` audita sem alterar |
-| `organize [PASTA]` | `rename` | Reaplica templates sem rede (`--dry-run`, `--undo`) |
+| `library` | `lib` | Catálogo local; `library review` audita sem alterar; `library exportar-favoritos` exporta os favoritos em JSON, sem rede |
+| `organize [PASTA]` | `rename` | Reaplica templates sem rede (`--dry-run`, `--undo`); reorganiza as pastas existentes para a pasta só com o artista principal |
 | `artists` | `artist-review` | Checklist/revisão de artistas seguidos |
 | `stats` | | Estatísticas da biblioteca e dos downloads |
 | `duplicates [PASTA]` | `dups` | Duplicadas (`--mover`/`--desfazer`, `--por-isrc`, `--versoes`) |
@@ -141,10 +141,28 @@ extra `duplicates` + `fpcalc`), `--watch PASTA`, `-sc`/`--show-config`,
 
 `0` deu certo · `1` falhou no todo ou em parte · `2` uso errado
 (argumento obrigatório ausente ou ação inválida) · `10` `update --check`
-encontrou versão mais nova (resultado de verificação) · `130` Ctrl+C.
+encontrou versão mais nova (resultado de verificação) · `130` Ctrl+C ·
+`143` SIGTERM (mesma limpeza do Ctrl+C).
 Condições próprias: `doctor` retorna `1` se uma verificação FAIL;
 `fila baixar` retorna `1` se algum link falhar ou a fila estiver ocupada.
 O contrato da versão instalada está em `qobuz-dl <comando> -h`.
+
+## Novidades da 2.7.12 (publicadas)
+
+A fatia cross-platform entrou na **2.7.12 publicada** (veja
+[[Estado-master-e-PyPI]] e [[Cross-platform]]): `dl --notificar`
+(notificação de fim, opt-in; ou `notificar = true`), `dl --abrir-pasta`
+(Explorer/Finder/`xdg-open`), `completion powershell`/`pwsh`,
+`hooks exemplos` (PowerShell/CMD/bash/Termux, dados em variáveis
+`QOBUZ_DL_*`), `config backup` (sem segredos, sem sobrescrever),
+`library exportar-favoritos` (JSON, sem rede) e `doctor` expandido
+(dispositivo, destino padrão, terminal, Termux, versão do ultra-core).
+
+Também na 2.7.12: `--lyrics-auto-translation` liga a tradução
+automática de letras só nesta execução (padrão desligada; config
+`lyrics_auto_translation`, vale também no retroativo `lyrics` e no
+`watch`) — só entra sem tradução humana e o `COMMENT` marca
+`tradução automática`.
 
 Regras que valem em tudo: a qualidade mostrada é a **real do conteúdo**
 ([[Qualidade-real]]) e valor existente nunca é apagado com vazio — só

@@ -11,10 +11,15 @@ também pelo botão manual (workflow_dispatch). Dois health-checks:
    usando secrets do repositório (conta separada recomendada).
 
 Se qualquer um falhar, o workflow tenta e-mail de alerta (SMTP via
-secrets de e-mail do repositório — o alerta só chega se esses secrets
-estiverem válidos) além da notificação de Actions do GitHub, se ligada
-nas suas configurações. Não trate a ausência de e-mail como prova de que
-o canário passou: confira a aba Actions.
+secrets de e-mail do repositório) além da notificação de Actions do
+GitHub, se ligada nas suas configurações. **Pendência conhecida: os
+secrets de e-mail do CI estão inválidos**, então o alerta por e-mail
+não chega até o dono corrigi-los. Não trate a ausência de e-mail como
+prova de que o canário passou: confira a aba Actions. O `canary.yaml`
+melhorado (falha abre/reusa issue automática de alerta, sem depender
+de secret de e-mail, e e-mail como camada opcional com
+`continue-on-error`) já está em `.github/workflows/`; os modelos
+coláveis e o estado de cada um ficam em `docs/ci-colavel/`.
 Falha do canário normalmente significa que o Qobuz mudou algo do lado de
 fora (HTML de login, bundle.js ou formato da resposta). Nunca cole token ou
 cookie em issue/chat para depurar: só método, caminho sem query e nomes de
@@ -22,15 +27,27 @@ campos.
 
 ## CI e qualidade (bloqueantes)
 
-- **Testes**: pytest em Python 3.10–3.15 (Ubuntu) + 3.13 (macOS), com
-  JUnit XML; cobertura com piso de **84%** bloqueando.
+- **Testes**: pytest em Python 3.10–3.15 (Ubuntu) e 3.10/3.13
+  (Windows) em PR/push, com JUnit XML; cobertura com piso de **84%**
+  bloqueando. **macOS 3.10/3.13 roda só no schedule semanal e no
+  `workflow_dispatch` manual** (decisão de 2026-12-22: a fila macOS
+  arm64 escassa cancelava job sem runner; em PR/push os jobs macOS são
+  pulados). O CI Windows/macOS entrou de verdade em 2026-12-21/22
+  (PR #84 mergeado verde) e expôs/corrigiu falhas reais de caminho do
+  Windows. **ffmpeg e os testes de áudio real rodam só em 1 job**
+  (Ubuntu/Python 3.12, `QOBUZ_REQUIRE_REAL_TOOLS=1` só nele); nos
+  demais jobs os testes de áudio real são pulados e o resto da suíte é
+  igual. Há ainda CI arm64 semanal (`arm64-semanal.yml`,
+  `ubuntu-24.04-arm` / Python 3.13) em `.github/workflows/`.
 - **Ruff**: `ruff check .` + `ruff format --check .` no repositório inteiro.
 - **mypy**: `python_version = 3.10` no `pyproject.toml`, com
   `mypy-baseline.txt` obrigatório no CI — erro novo derruba, e baseline
   ausente também falha (não gera um novo e passa).
 - **Vulture**: código sem uso na confiança 80 bloqueia (`qualidade.yml`,
   também semanal); falso positivo vai para `tools/vulture_whitelist.py`.
-- **pip-audit** e Dependabot sem auto-merge.
+- **pip-audit** (ignorando só a CVE-2026-137940 do Pillow/ImageMath,
+  sem correção publicada; remover o `--ignore-vuln` quando sair) e
+  Dependabot sem auto-merge.
 
 Merge só com tudo correto: CI verde, apontamentos de review (incl.
 devin-ai) resolvidos ou provados sem defeito e conflitos resolvidos e

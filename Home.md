@@ -8,16 +8,24 @@ independente, sem afiliação com o Qobuz; use de acordo com os termos do
 serviço e a legislação aplicável. Licença GPL-3.0 (créditos completos no
 README do repositório).
 
-- **Publicado no PyPI: 2.7.8.2.** A branch `master` acumula melhorias
-  ainda **não publicadas** (pool com backpressure e desempenho paralelo,
-  `inspect` com `COMMENT` destrinchado e links segmentados, home com logo
-  em destaque e versão em cinza centrada, capa reutilizada por álbum
-  com aviso único, autocorreção de pasta iOS,
-  `accent_color` por nome) — o `pip install` ainda não as traz. Detalhe
-  honesto em [[Estado-master-e-PyPI]].
+- **Publicado no PyPI: 2.7.12** (2026-12-22, release `v2.7.12`; núcleo
+  `ultra-core` atual **0.9.4**, pin `ultra-core>=0.9.1,<0.10`). É a
+  versão que o `pip install` entrega, já com a fatia cross-platform
+  (Windows/macOS/Linux/iOS-a-Shell/Termux), as correções de caminho do
+  Windows e a normalização de `get_track_url`. As tags `v2.7.10` e
+  `v2.7.11` foram queimadas sem publicação no PyPI — não procure essas
+  versões. Detalhe honesto em [[Estado-master-e-PyPI]].
+- Novidades da 2.7.12: **tradução automática de letras opt-in** (padrão
+  desligada; só entra sem tradução humana e o `COMMENT` marca
+  `tradução automática`), **pasta só com o artista principal**
+  (`{album_artist}`/`{artist}` da pasta mostram só o 1º artista; tags e
+  créditos continuam completos; `organize --dry-run` reorganiza as
+  pastas existentes) e `cryptography`/`keyring` como **extras
+  opcionais** (`crypto`/`keyring`, com degradação elegante sem eles).
 - Núcleo compartilhado `ultra-core` com os programas irmãos
   (tidal-dl-ultra, amazon-music-ultra, deezer-dl-ultra) e o orquestrador
-  `udl`/`ultra-dl` (mergeado no núcleo, ainda não publicado).
+  `udl`/`ultra-dl`, **publicado** no ultra-core — veja
+  [[Orquestrador-udl]].
 - A qualidade mostrada é sempre a **real do conteúdo**, nunca o teto do
   nível configurado — veja [[Qualidade-real]].
 
@@ -55,8 +63,10 @@ Detalhes em [[Comandos]] e [[Login-e-conta]].
 - [[Orquestrador-udl]] — um comando só para Qobuz/Tidal pela URL, com
   `udl search` perguntando Qobuz, Tidal ou Ambos e home com logo/versão cinza.
 - [[Python-3.10-a-3.15]] — versões suportadas e matriz de CI.
-- [[Canário-e-CI]] — canário diário da API, CI/qualidade, desenvolvimento
-  (checkout, testes, a-Shell) e releases.
+- [[Cross-platform]] — Windows/macOS/Linux/iOS/Termux na 2.7.12
+  publicada e o que vale em todo sistema.
+- [[Canário-e-CI]] — canário diário da API, CI Windows/macOS/Linux e
+  qualidade, desenvolvimento (checkout, testes, a-Shell) e releases.
 - [[Estado-master-e-PyPI]] — o que está publicado × o que só está na master.
 - [[Solução-de-problemas]] — login, pasta, rede, Docker e códigos de saída.
 

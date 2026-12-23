@@ -86,7 +86,10 @@ qobuz-dl sync-db "~/Music"
 
 `sync-playlist` compara a playlist do Qobuz com a pasta local e reconcilia
 as diferenças. `organize` reaplica os formatos de pasta/arquivo usando as
-tags locais, sem consultar a API: a prévia é somente leitura, a execução
+tags locais, sem consultar a API — inclusive reorganizando as pastas
+existentes para a regra atual da pasta só com o artista principal
+(veja Templates, abaixo); rode `organize --dry-run` antes para ver o
+que mudaria: a prévia é somente leitura, a execução
 registra os movimentos em journal para `--undo`, destino existente nunca é
 sobrescrito e playlists ficam fora por padrão (`--include-playlists`
 inclui). O journal não substitui um backup independente. `sync-db`
@@ -181,9 +184,16 @@ Unison, LyricsPlus, SimpMusic, LRCLIB, KuGou e Megalobiz; restrinja com
 `musixmatch`, `lrclib`, `unison`, `kugou`, `megalobiz`). O programa exige
 sincronização: fonte só com texto sem timestamps não é usada.
 `lyrics_translation_lang` escolhe o idioma da tradução (`pt` no modelo de
-configuração); tradução só é aproveitada quando a fonte a fornece
-sincronizada e compatível — não há tradução automática criada pelo
-aplicativo. `QOBUZ_DL_MXM_TRADUCAO=off` desliga só a consulta de tradução
+configuração); tradução humana só é aproveitada quando a fonte a fornece
+sincronizada e compatível, e **tradução humana de qualquer provedor
+sempre vence**. Sem nenhuma tradução humana, entra — só se você ligar —
+a **tradução automática opt-in** (2.7.12, padrão desligada:
+`lyrics_auto_translation = true`, flag `--lyrics-auto-translation` nos
+downloads, no retroativo `lyrics` e no `watch`, ou no assistente). Ela
+usa o Google Tradutor web não oficial: as linhas da letra são enviadas
+ao Google, e o `COMMENT` marca `tradução automática` para não se
+confundir com humana. Bilíngue com essa marca nunca é rebaixada nem
+apagada por resultado vazio; só é trocada por tradução humana. `QOBUZ_DL_MXM_TRADUCAO=off` desliga só a consulta de tradução
 do Musixmatch. SimpMusic só é consultado quando há um YouTube video ID nos
 metadados. Sincronia por palavra pode ser mantida com
 `--lyrics-word-sync`; muitos players mostram só a sincronia por linha.
@@ -233,7 +243,13 @@ Receitas completas: `docs/TEMPLATES.md` e o painel **Chaves de formato**
 no fim de `qobuz-dl dl --help`. `{quality_tag}` é o agregado real (ex.:
 `FLAC 24/96`); `{bit_depth}`/`{sampling_rate}` só no uniforme. Para
 reaplicar formatos a uma biblioteca existente, `qobuz-dl organize
---dry-run` antes de executar.
+--dry-run` antes de executar. Pasta que já existe não renomeia sozinha
+no download: quem reorganiza as existentes (inclusive para a pasta só
+com o artista principal) é o `organize`. Se dois álbuns homônimos
+(mesmo título e 1º artista, IDs diferentes) calcularem a mesma pasta, o
+segundo não mistura com o primeiro: vai para pasta com o ID no nome
+(ex.: `Ao Vivo [123] [FLAC 24/96]/`), conferindo a identidade da pasta
+existente pela sentinela ou pela tag do álbum.
 
 Regras de sintaxe e validação:
 
@@ -254,8 +270,8 @@ Variáveis de pasta (`folder_format`/`fallback_folder_format`):
 
 | Variável | Valor |
 | :--- | :--- |
-| `{album_artist}` | Artista do álbum, inclusive múltiplos |
-| `{artist}` | Artista principal informado pelo Qobuz |
+| `{album_artist}` | **Só o 1º artista principal** do álbum na pasta (2.7.12; compilação continua `Various Artists`, nome com vírgula fica intacto) |
+| `{artist}` | **Só o 1º artista principal** na pasta (tags/créditos/arquivo continuam com todos) |
 | `{album_title}`, `{album}` | Título do álbum, com a versão quando aplicável |
 | `{album_title_base}` | Título sem a versão |
 | `{album_version}` | Versão (ex.: `Deluxe`), ou vazio |

@@ -7,8 +7,11 @@
   `ultra-core`, com caminho manual de reserva no 3.10 — sem erro em nenhuma
   versão suportada e com o mesmo contrato de cancelamento (Ctrl+C sai 130,
   sem tarefa órfã).
-- Matriz de CI: 3.10, 3.11, 3.12, 3.13, 3.14 e **3.15** no Ubuntu, mais
-  3.13 no macOS. O Python 3.15 é final desde 2026-10-09 (PEP 790), então
+- Matriz de CI: 3.10, 3.11, 3.12, 3.13, 3.14 e **3.15** no Ubuntu e
+  3.10/3.13 no Windows em PR/push; **macOS 3.10/3.13 só no schedule
+  semanal e no manual** (fila macOS escassa cancelava job em PR).
+  ffmpeg/áudio real só no job Ubuntu/Python 3.12 — veja
+  [[Canário-e-CI]]. O Python 3.15 é final desde 2026-10-09 (PEP 790), então
   entra como versão comum, sem `allow-prereleases`.
 - Dependências com marcadores por versão quando preciso (ex.: `tomli` só
   abaixo do 3.11; `lyricsgenius` com teto abaixo do 3.11).

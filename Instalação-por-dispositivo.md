@@ -5,8 +5,8 @@ que já traz tudo). Depois de instalar, rode `qobuz-dl` uma vez: o
 assistente de 6 etapas abre sozinho (veja [[Configuração]] e
 [[Login-e-conta]]). `qobuz-dl doctor` mostra o que está disponível no seu
 aparelho; `qobuz-dl update --check` confere se há versão nova. Publicado
-hoje no PyPI: **2.7.8.2** — a master tem melhorias ainda não publicadas
-([[Estado-master-e-PyPI]]).
+hoje no PyPI: **2.7.12** (2026-12-22; núcleo `ultra-core` atual 0.9.4)
+— veja [[Estado-master-e-PyPI]].
 
 ## Windows, macOS e Linux (PyPI, recomendado)
 
@@ -18,7 +18,11 @@ qobuz-dl
 ```
 
 Atualizar: `pip install -U ultra-core qobuz-dl-ultra` (o núcleo anda
-junto; no a-Shell, idem). Também roda como `qdl` ou `python -m qobuz_dl`
+junto; no a-Shell, idem). A fatia cross-platform (orçamento de caminho
+do Windows, `dl --abrir-pasta`, `completion powershell`, Termux com
+destino padrão em `~/storage/shared/Download/Qobuz Downloads` etc.)
+está na **2.7.12 publicada** — veja [[Cross-platform]]; aparelho
+Windows/macOS/Termux real continua sendo validação manual. Também roda como `qdl` ou `python -m qobuz_dl`
 de qualquer pasta (no a-Shell, `python3 -m qobuz_dl` se `qobuz-dl` não
 estiver no `PATH`).
 
@@ -40,6 +44,15 @@ qobuz-dl
   testes do projeto é que entra o `requirements-dev.txt` do repositório
   (e o `requirements-ashell.txt`/`constraints-ashell.txt` são exclusivos
   do a-Shell — nunca use no Linux/Docker/CI).
+- Limites da [documentação oficial do a-Shell](https://github.com/holzschu/a-shell),
+  que o programa respeita: o `pip` do a-Shell **só instala pacote Python
+  puro** (o compilador C de lá não gera biblioteca dinâmica que o Python
+  carregue — por isso nada de dependência nova com extensão C nem extra
+  de recurso); a escrita é só em `~/Documents`, `~/Library` e `~/tmp`
+  (a raiz `~` não é gravável); e não há forks/processos novos (hooks de
+  shell `--on-*` não rodam; rede/download são do Python, que no a-Shell
+  atual é o 3.13). Toda mudança no programa confere essa documentação
+  antes.
 - Pastas ficam dentro de `Documents`. Se reinstalar/atualizar o a-Shell
   trocar o container, o caminho antigo do config se autocorrige
   (`~/Documents/...`) sem perder a pasta — veja [[Configuração]].
@@ -118,14 +131,20 @@ avançados (fila sob download ativo, watchdog, limites do banner):
 ## Android — Termux
 
 ```bash
-pkg install python
-pip install qobuz-dl-ultra
+pkg install python ffmpeg
+termux-setup-storage
+pip install -U qobuz-dl-ultra
 qobuz-dl
 ```
 
 Mesma instalação PyPI; extras só os que o aparelho aceitar (comece sem
 nenhum) e `ffmpeg`/`fpcalc`, quando quiser verificação/fingerprint, são
-programas do sistema, não vêm pelo pip.
+programas do sistema, não vêm pelo pip. Sem pasta configurada, o
+destino padrão é `~/storage/shared/Download/Qobuz Downloads` quando o
+`termux-setup-storage` já rodou (visível nos outros apps), senão
+`~/Downloads` dentro do app. Keyring costuma não existir no Termux:
+use `disable_keyring = true` (login em `credentials.json` 0600).
+Aparelho real continua pendente de validação.
 
 ## NAS/servidor — Docker
 
@@ -249,8 +268,10 @@ aspas):
 | `duplicates` | pyacoustid (`--find-duplicates`; precisa do `fpcalc`) |
 | `genius` | `lyricsgenius`; dependência opcional, não faz parte da cascata padrão de letras sincronizadas |
 | `analyze` | numpy (análise espectral no `inspect`) |
-| `enhanced` | aiolimiter (proteção contra rajadas na API) |
-| `all` | todos os acima |
+| `enhanced` | aiolimiter (proteção contra rajadas na API; sem ele, a ponte usa a primitiva do núcleo ou reserva local) |
+| `crypto` | `cryptography` (sessão/download segmentado cifrado; sem ele o resto baixa normal, com aviso claro) |
+| `keyring` | `keyring` do sistema (sem ele, login em `credentials.json` 0600, com aviso) |
+| `all` | todos os acima (incl. `crypto` e `keyring`) |
 
 `ffmpeg`/`ffprobe` (verificação/decode de áudio e ReplayGain local) e
 `fpcalc` são programas do sistema, não vêm pelo pip; `fpcalc` é

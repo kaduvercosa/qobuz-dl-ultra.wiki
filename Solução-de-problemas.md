@@ -68,7 +68,7 @@ erro e nomes de campos, sem query.
 - **`NO_PROXY` malformado** (ex.: `NO_PROXY=[::1]`): não derruba mais o
   programa — a criação do cliente repete sem `trust_env` (conexão direta)
   só nesse caso. Proxy: `--proxy` > `QOBUZ_DL_PROXY` > `proxy` no config >
-  `HTTPS_PROXY`; `socks5://` exige `pip install httpx[socks]`.
+  `HTTPS_PROXY`; `socks5://` funciona sem instalar nada a mais.
 - **Qualidade menor que a pedida**: é o conteúdo real ou fallback — veja
   [[Qualidade-real]]; `--no-fallback` pula em vez de descer.
 - **Faixas faltando/falhadas**: `qobuz-dl retry` repete as puladas/falhas
@@ -85,6 +85,22 @@ listar` e `qobuz-dl fila repetir`. O banner do Execute Long Command
 precisa do comando `progress` do a-Shell e do app em primeiro plano —
 fluxo completo em [[Instalação-por-dispositivo]].
 
+## Windows (2.7.12 publicada)
+
+- **Caminho com `\\?\` ou separador misto**: corrigido na 2.7.12 — a
+  pasta resolvida nunca é devolvida com o prefixo estendido, subpasta
+  digitada com `/` não gera separador misto e caminho com raiz sem
+  drive (`/externa/Musica`) não é tratado como relativo. Se ainda
+  aparecer, confira se a instalação é mesmo a 2.7.12
+  (`qobuz-dl --version`) e atualize com
+  `pip install -U ultra-core qobuz-dl-ultra`.
+- **Arquivo em uso (WinError 5/32/33)**: escritas atômicas, fila e
+  journals repetem a operação em vez de falhar na hora
+  (leitor/antivírus segurando o arquivo).
+- **Caminho total longo demais**: orçamento de 260 caracteres no
+  Windows e 255 bytes por componente; base longa demais é erro claro,
+  nunca download em outra pasta — encurte a pasta base.
+
 ## Instalação e extras
 
 - **a-Shell**: não instale os extras de recursos; use o que já vem
@@ -95,13 +111,20 @@ fluxo completo em [[Instalação-por-dispositivo]].
 - **`accent_color` inválida**: não bloqueia nada (nem o login); vale a cor
   padrão, com aviso no início e WARN no `doctor`. Nome de cor ou `R;G;B`
   valem — veja [[Configuração]].
-- **Recurso da master não aparece no `pip install`**: a master acumula
-  melhorias ainda não publicadas — veja [[Estado-master-e-PyPI]].
+- **Sessão/download segmentado cifrado pede `cryptography`**: desde a
+  2.7.12 ele é extra opcional — `pip install "qobuz-dl-ultra[crypto]"`;
+  sem ele o resto baixa normal. Sem o extra `keyring`, o login fica em
+  `credentials.json` 0600, com aviso (não é erro).
+- **Recurso novo não aparece no `pip install`**: confira a versão
+  instalada e o estado master × PyPI em [[Estado-master-e-PyPI]]; as
+  tags `v2.7.10`/`v2.7.11` foram queimadas sem PyPI, a publicada é a
+  2.7.12.
 
 ## Códigos de saída
 
 `0` deu certo · `1` falhou no todo ou em parte · `2` uso errado (ação
-desconhecida/argumento que falta) · `130` Ctrl+C.
+desconhecida/argumento que falta) · `130` Ctrl+C ·
+`143` SIGTERM.
 
 ## Relatar um problema
 

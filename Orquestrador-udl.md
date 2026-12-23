@@ -82,8 +82,6 @@ claro, sem traceback. Num lote misto, o grupo instalado baixa e só o
 grupo ausente falha, com o aviso.
 
 > Estado: o orquestrador (incluindo home com logo e `udl search`) está
-> mergeado no `ultra-core` mas **ainda não publicado** — por enquanto só
-> aparece com o núcleo instalado em modo editável. Quando publicar,
-> esta página passa a valer para a instalação comum
-> (`pip install -U ultra-core qobuz-dl-ultra tidal-dl-ultra`). Estado
-> geral master × PyPI: [[Estado-master-e-PyPI]].
+> **publicado** no `ultra-core` (atual: 0.9.4) e vale para a instalação
+> comum: `pip install -U ultra-core qobuz-dl-ultra tidal-dl-ultra`.
+> Estado geral master × PyPI: [[Estado-master-e-PyPI]].

@@ -52,8 +52,10 @@ atualiza o par sozinho, não copie `APP_ID`/segredo de um modo para outro.
 ## Onde o login fica guardado
 
 O token **nunca** fica em texto puro no `config.ini`: vai para o keyring
-do sistema ou, sem keyring (a-Shell/iOS é o padrão, headless/Docker com
-`disable_keyring = true`), para `credentials.json` com permissão `0600`
+do sistema (extra opcional `keyring` desde a 2.7.12:
+`pip install "qobuz-dl-ultra[keyring]"`) ou, sem keyring (a-Shell/iOS é
+o padrão, Termux, headless/Docker com `disable_keyring = true`, ou extra
+não instalado), para `credentials.json` com permissão `0600`, com aviso,
 ao lado do `config.ini`. Segredo antigo em texto puro no `config.ini`
 migra sozinho na primeira execução (com backup redigido
 `config.ini.bak-migracao`) e sai do arquivo. Nunca compartilhe o

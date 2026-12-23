@@ -1,46 +1,92 @@
 # Estado: master × PyPI
 
-> Conferido em 2026-12-21 contra a branch `master` do GitHub
-> (`kaduvercosa/qobuz-dl-ultra`, commit `fc2193dd`, merge do PR #78) e o
-> PyPI. Esta página envelhece: em divergência, valem o `CHANGELOG.md` do
+> Conferido em 2026-12-22 contra a branch `master` do GitHub
+> (`kaduvercosa/qobuz-dl-ultra`, `__version__ = "2.7.12"`) e o PyPI.
+> Esta página envelhece: em divergência, valem o `CHANGELOG.md` do
 > repositório e a página do pacote no PyPI.
 
 ## Publicado (o que o `pip install` entrega)
 
-- **qobuz-dl-ultra 2.7.8.2** no PyPI (seção datada de 2026-12-19 no
-  `CHANGELOG.md`). É a instalação recomendada em todos os dispositivos —
-  veja [[Instalação-por-dispositivo]].
-- O núcleo compartilhado publicado é o **ultra-core 0.9.1**.
+- **qobuz-dl-ultra 2.7.12** no PyPI, com release `v2.7.12` no GitHub
+  (seção datada de 2026-12-22 no `CHANGELOG.md`). É a instalação
+  recomendada em todos os dispositivos — veja
+  [[Instalação-por-dispositivo]].
+- O núcleo compartilhado publicado é o **ultra-core 0.9.4**
+  (pin `ultra-core>=0.9.1,<0.10`, sem subir o piso: núcleo anterior
+  dentro da faixa degrada sem erro e o recurso que só o núcleo novo
+  tem simplesmente não age até atualizar).
+- O orquestrador `udl`/`ultra-dl` está **publicado** no ultra-core —
+  veja [[Orquestrador-udl]].
+- As tags `v2.7.10` e `v2.7.11` foram **queimadas sem publicação** no
+  PyPI (a fatia cross-platform, anunciada para a 2.7.10, entrou na
+  2.7.12). Não há o que instalar dessas versões.
 
-## Master (mergeado, ainda NÃO publicado)
+## O que a 2.7.12 traz
 
-A `master` continua declarando `__version__ = "2.7.8.2"` e acumula a seção
-**Não lançado** do `CHANGELOG.md` — ou seja, quem instala pelo PyPI
-**ainda não tem** estas melhorias, e a home mostra a mesma versão:
+- **Cross-platform** (adoção da fatia do núcleo, PR #34 do ultra-core,
+  com ponte de compatibilidade e reserva local): orçamento de caminho
+  total no Windows (260) e componente em 255 bytes, colisão
+  case-insensitive/NFC-NFD com sufixo ` (2)`, terminal UTF-8 + VT no
+  Windows, SIGTERM com a mesma limpeza do Ctrl+C (código 143),
+  notificação de fim de download só opt-in (`dl --notificar` ou
+  `notificar = true`, padrão desligada), `dl --abrir-pasta`,
+  `completion powershell`/`pwsh`, `hooks exemplos`, Termux detectado
+  com destino padrão em `~/storage/shared/Download/Qobuz Downloads`,
+  `doctor` expandido, `config backup` sem segredos e
+  `library exportar-favoritos` em JSON. Detalhes em
+  [[Cross-platform]].
+- **Tradução automática opt-in:** `lyrics_auto_translation = false` por
+  padrão (flag `--lyrics-auto-translation`, assistente perguntando).
+  Ligada, usa o Google Tradutor web não oficial — as linhas da letra
+  são enviadas ao Google — e só entra quando nenhuma fonte traz
+  tradução humana; o `COMMENT` marca `tradução automática`. Tradução
+  humana de qualquer provedor sempre vence. Veja
+  [[Biblioteca-e-templates]].
+- **Pasta só com o artista principal:** `{album_artist}` e `{artist}`
+  do `folder_format` mostram só o 1º artista principal, no álbum, na
+  faixa avulsa, na playlist como álbuns e no `organize` retroativo
+  (que reorganiza as pastas existentes; `organize --dry-run` mostra
+  antes). Compilação continua `Various Artists` e nome com vírgula
+  (Tyler, The Creator) fica intacto. Tags, créditos, relatório e nome
+  do arquivo seguem com todos os artistas. Álbum homônimo de outro ID
+  não se mistura: ganha pasta com sufixo de ID (ex.:
+  `Ao Vivo [123] [FLAC 24/96]/`).
+- **`cryptography` e `keyring` opcionais:** extras `crypto` e `keyring`
+  (os dois no `all`), com degradação elegante — sem `crypto` o resto
+  baixa normal e só a sessão/download segmentado cifrado pede
+  `pip install "qobuz-dl-ultra[crypto]"`; sem `keyring` o login mora em
+  `credentials.json` 0600, com aviso. Proxy `socks5://` funciona sem
+  instalar nada a mais (`httpx[http2,socks]` no núcleo).
+- **Correções do Windows real e do núcleo novo:** prefixo estendido
+  `\\?\` fora da identidade da pasta, separadores mistos, arquivo em
+  uso (WinError 5/32/33), raiz sem drive, compatibilidade com o
+  ultra-core 0.9.3+ e normalização de `get_track_url` em todos os
+  caminhos (`bit_depth`/taxa em kHz; taxa estranha vira desconhecida,
+  nunca qualidade falsa — veja [[Qualidade-real]]).
+- **Já vinha das versões anteriores e continua:** pool com
+  backpressure e desempenho paralelo, capa reutilizada por álbum com
+  aviso único, `inspect` com painel `COMMENT` destrinchado e links
+  segmentados OSC 8 dentro do retângulo, home com logo em
+  `accent_color` e versão em cinza logo abaixo, qualidade real do
+  conteúdo em tudo e autocorreção da pasta de container iOS antigo.
 
-- Pool de downloads com backpressure sobre o ultra-core 0.9.1
-  (`ultra-core>=0.9.1,<0.10` no `pyproject.toml` da master) e desempenho
-  dos downloads paralelos — veja [[Desempenho-e-paralelismo]].
-- Fatia de desempenho restante pós-2.7.8.2 (capa reutilizada por álbum
-  com aviso único, dedup de chamadas, cliente HTTP do lote, prefetch,
-  SQLite em lote), também ainda não publicada — o `pip install` ainda
-  não a traz; confira o `CHANGELOG.md` para o estado exato do merge.
-- `inspect` com painel `COMMENT` destrinchado e links segmentados OSC 8
-  dentro do retângulo — veja [[Inspect-COMMENT-e-links]].
-- Home igual ao tidal: logo em `accent_color`, versão em cinza centrada
-  abaixo — veja [[Home-e-terminal]].
-- Autocorreção da pasta de container iOS antigo; `config set` mostrando o
-  Antes real; `accent_color` por nome de cor; `NO_PROXY` malformado sem
-  derrubar o programa.
-- Portões de qualidade bloqueantes e Python 3.15 na matriz de CI — veja
-  [[Canário-e-CI]] e [[Python-3.10-a-3.15]].
-- O orquestrador `udl`/`ultra-dl` está mergeado no ultra-core, mas também
-  **não publicado** — veja [[Orquestrador-udl]].
+## Master depois da 2.7.12
 
-Para usar a master antes da publicação, só em modo editável a partir do
-clone (veja [[Instalação-por-dispositivo]]), sabendo que é código em
-andamento. Publicação (tag, release, PyPI) é decisão separada do merge;
-quando sair, as notas da release são as do changelog automático do
-GitHub, sem descrição manual, e o workflow confere tag × `__version__`
-antes de publicar. Ao publicar, esta página deve ser refeita na mesma
-fatia.
+A `master` segue declarando `2.7.12` e acumula só sincronização de
+documentação na seção **Não lançado** do `CHANGELOG.md` — sem mudança
+de código conhecida depois da release. Publicação (tag, release, PyPI)
+é decisão separada do merge; quando sair versão nova, as notas da
+release são as do changelog automático do GitHub, sem descrição
+manual, e o workflow confere tag × `__version__` antes de publicar.
+Ao publicar, esta página deve ser refeita na mesma fatia.
+
+## Pendências honestas
+
+- **Secrets de e-mail do CI inválidos:** o alerta por e-mail dos
+  workflows não chega enquanto os secrets de SMTP do repositório não
+  forem corrigidos pelo dono; confira sempre a aba Actions (ausência
+  de e-mail não prova que passou) — veja [[Canário-e-CI]].
+- **Validação em conta/aparelho real:** conta Qobuz real, iPhone/a-Shell
+  e Windows/macOS/Termux reais continuam sendo validação manual; o CI
+  cobre Windows 3.10/3.13 em PR/push e macOS 3.10/3.13 só semanal/
+  manual, mas CI verde não é aparelho real.

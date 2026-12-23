@@ -48,6 +48,15 @@ links de autorização do OAuth/`tidal-login`. Sem cor/TTY (`NO_COLOR`,
 pipe) ou no modo Atalho do iOS, cada URL sai inteira numa linha só, fora
 do painel, pronta para copiar.
 
+No a-Shell, o toque usa o OSC 8: o terminal dele é o SwiftTerm (que
+documenta suporte a hyperlinks OSC 8) e o app implementa
+`requestOpenLink`, abrindo a URI inteira recebida do segmento tocado —
+conferido no código de `holzschu/a-shell` em 2026-12-22, quando a
+thread de review do PR #76 sobre links longos foi resolvida com essa
+evidência. A validação do toque no iPhone/a-Shell real continua sendo
+o passo manual que confirma no aparelho; sem cor/TTY, a URL inteira
+numa linha só continua sendo o caminho copiável.
+
 Os links também são gravados em tags próprias (FLAC:
 `QOBUZ_APP_*_URL`/`APPLE_MUSIC_*_URL`; MP3: frames `WXXX`), acompanhando
 o `COMMENT`; `--no-link-tags` (ou `no_link_tags = true`) desliga.

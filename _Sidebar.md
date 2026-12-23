@@ -11,6 +11,7 @@
 - [[Desempenho-e-paralelismo]]
 - [[Orquestrador-udl]]
 - [[Python-3.10-a-3.15]]
+- [[Cross-platform]]
 - [[Canário-e-CI]]
 - [[Estado-master-e-PyPI]]
 - [[Solução-de-problemas]]
