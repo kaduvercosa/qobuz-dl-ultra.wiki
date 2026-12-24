@@ -22,3 +22,9 @@
 Ao sair um Python novo: acrescentar à matriz do `tests.yml`, ao classifier
 do `pyproject.toml` e a esta página, na mesma fatia — e só declarar suporte
 depois do CI verde na versão nova.
+
+Canário de Python futuro (master, ainda não lançado): o workflow
+`tests-python-novo.yml` roda só no semanal/manual provando 3.15t
+free-threaded e 3.16-dev, sem declarar suporte novo; subprocesso
+textual lê UTF-8 explícito e o filho recebe
+`PYTHONIOENCODING=utf-8` (Windows cp1252 sem mojibake).

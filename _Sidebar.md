@@ -9,6 +9,7 @@
 - [[Inspect-COMMENT-e-links]]
 - [[Biblioteca-e-templates]]
 - [[Desempenho-e-paralelismo]]
+- [[Fila-única]]
 - [[Orquestrador-udl]]
 - [[Python-3.10-a-3.15]]
 - [[Cross-platform]]

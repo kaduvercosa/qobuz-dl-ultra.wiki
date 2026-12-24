@@ -22,6 +22,16 @@ README do repositório).
   créditos continuam completos; `organize --dry-run` reorganiza as
   pastas existentes) e `cryptography`/`keyring` como **extras
   opcionais** (`crypto`/`keyring`, com degradação elegante sem eles).
+- **Na `master`, ainda não lançado** (conferido em 2026-12-24; quem
+  instala do PyPI continua na 2.7.12): **fila única compartilhada**
+  `udl`/Qobuz/Tidal com `qobuz-dl adicionar`, `retry` baixando só o
+  que faltou/falhou e Atalho em telas de até 32 caracteres
+  ([[Fila-única]]), **COMMENT com categorias e endereço fixo**
+  (01–08, nota na 08), `organize` levando arquivos relacionados e
+  removendo pasta esvaziada, desempenho dos outros modos (um parse
+  por faixa, caches/inventário), `inspect` degradando com numpy
+  incompatível e nome do conteúdo ao adicionar por qualquer porta.
+  Detalhe em [[Estado-master-e-PyPI]].
 - Núcleo compartilhado `ultra-core` com os programas irmãos
   (tidal-dl-ultra, amazon-music-ultra, deezer-dl-ultra) e o orquestrador
   `udl`/`ultra-dl`, **publicado** no ultra-core — veja
@@ -60,6 +70,8 @@ Detalhes em [[Comandos]] e [[Login-e-conta]].
 - [[Desempenho-e-paralelismo]] — downloads paralelos, pipeline, partes,
   segmentos, capa reutilizada por álbum e como ajustar sem estourar
   conexão/disco.
+- [[Fila-única]] — fila única `udl`/Qobuz/Tidal, `adicionar`, `retry`
+  e Atalho em 32 caracteres (master, ainda não lançado).
 - [[Orquestrador-udl]] — um comando só para Qobuz/Tidal pela URL, com
   `udl search` perguntando Qobuz, Tidal ou Ambos e home com logo/versão cinza.
 - [[Python-3.10-a-3.15]] — versões suportadas e matriz de CI.

@@ -1,7 +1,8 @@
 # Estado: master × PyPI
 
-> Conferido em 2026-12-22 contra a branch `master` do GitHub
-> (`kaduvercosa/qobuz-dl-ultra`, `__version__ = "2.7.12"`) e o PyPI.
+> Conferido em 2026-12-24 contra a branch `master` do GitHub
+> (`kaduvercosa/qobuz-dl-ultra`, `__version__ = "2.7.12"`, head
+> `37c123a`) e o PyPI (2.7.12).
 > Esta página envelhece: em divergência, valem o `CHANGELOG.md` do
 > repositório e a página do pacote no PyPI.
 
@@ -72,13 +73,40 @@
 
 ## Master depois da 2.7.12
 
-A `master` segue declarando `2.7.12` e acumula só sincronização de
-documentação na seção **Não lançado** do `CHANGELOG.md` — sem mudança
-de código conhecida depois da release. Publicação (tag, release, PyPI)
-é decisão separada do merge; quando sair versão nova, as notas da
-release são as do changelog automático do GitHub, sem descrição
-manual, e o workflow confere tag × `__version__` antes de publicar.
-Ao publicar, esta página deve ser refeita na mesma fatia.
+A `master` segue declarando `2.7.12`, mas já acumula código novo na
+seção **Não lançado** do `CHANGELOG.md` — **nada disto está no
+PyPI**: quem instala recebe a 2.7.12 acima:
+
+- **Fila única compartilhada** `udl`/Qobuz/Tidal (mesma fila em
+  qualquer porta, perfil gravado no item, migração das filas
+  antigas), porta top-level `qobuz-dl adicionar` (= `fila
+  adicionar`, confirma com o nome), **`retry` baixando de fato só o
+  que faltou/falhou** nas três portas e **Atalho em telas de até 32
+  caracteres** (texto puro, nome em vez de só ID, parcial como
+  estado próprio) — ver [[Fila-única]].
+- **COMMENT com categorias e endereço fixo** (01 ORIGEM … 08 NOTAS;
+  cabeçalho só no painel, slot vazio colapsa, nota sempre na 08;
+  `tags` retroativo força a ordem canônica mesmo só reordenando).
+- **`organize`** levando arquivos relacionados à faixa/álbum e
+  removendo a pasta esvaziada pela execução (desconhecido/lixo de SO
+  fica e avisa), com `--dry-run`/journal/`--undo`.
+- **Desempenho** do `organize` e dos outros modos (journal
+  append-only, cache por álbum, um parse por faixa, inventário
+  único; benchmark sintético do `organize` de >300 s para ~1,3 s).
+- **Correções:** `inspect` com numpy incompatível degrada a análise
+  espectral com motivo em pt-BR sem derrubar o relatório; nome do
+  conteúdo ao adicionar por qualquer porta; subprocesso textual em
+  UTF-8 explícito (Windows cp1252) e canário de Python futuro
+  (3.15t free-threaded/3.16-dev, semanal/manual).
+- **CI:** o workflow de changelog publica o resultado também como
+  artifact `changelog-<tag>` (`changelog.md` integral) para a
+  próxima release; prova real só na próxima tag.
+
+Publicação (tag, release, PyPI) é decisão separada do merge; quando
+sair versão nova, as notas da release são as do changelog automático
+do GitHub, sem descrição manual, e o workflow confere tag ×
+`__version__` antes de publicar. Ao publicar, esta página deve ser
+refeita na mesma fatia.
 
 ## Pendências honestas
 

@@ -123,6 +123,13 @@ só com vários links, mas o iOS executa um Long Command por vez e o botão
 de parar atua entre comandos, não no meio da lista — separe em ações
 distintas para parar entre lançamentos. `--atalho-json` acrescenta um
 resumo JSON para a lógica do Atalho e só vale junto com `--atalho`.
+> **Master, ainda não lançado:** a fila vira **única e
+> compartilhada** entre `udl`, Qobuz e Tidal (qualquer porta aceita
+> link dos dois serviços, `qobuz-dl adicionar` confirma com o nome,
+> `retry` baixa só o que faltou e o banner cabe em 32 caracteres) —
+> ver [[Fila-única]]. Na 2.7.12 publicada vale o fluxo acima, com
+> fila por programa/perfil.
+
 Gerencie a fila com `qobuz-dl fila` / `fila adicionar|listar|nome|repetir|limpar|baixar`
 (ou `python3 -m qobuz_dl.fila`, útil dentro dos Atalhos). Fluxos
 avançados (fila sob download ativo, watchdog, limites do banner):

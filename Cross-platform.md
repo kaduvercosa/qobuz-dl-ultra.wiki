@@ -130,3 +130,24 @@ e-mail não chega até o dono corrigi-los; confira a aba Actions. Veja
   `qobuz_dl/auxiliares/utilidades.py`: primitiva do ultra-core quando
   presente, pacote avulso quando instalado, ou reserva
   local equivalente -- sem apertar o pin do núcleo.
+
+## Fila única e Python futuro (master, ainda não lançado)
+
+Na `master` (ainda não no PyPI), a fila do Atalho é única e
+compartilhada entre Qobuz, Tidal e `udl`
+(`<config ultra-dl>/fila`; no iOS/a-Shell,
+`Documents/.ultra-dl/fila`; `ULTRA_DL_FILA_DIR` muda o lugar para os
+três, variáveis antigas no mesmo lugar): qualquer porta aceita link
+dos dois serviços (`qobuz-dl adicionar "LINK"` é alias exato de
+`fila adicionar`; `--simular` não grava nem consulta o nome e flags
+depois do link ficam guardadas no item), quem baixa delega o link do
+outro programa ao dono e o perfil fica gravado no item. Detalhes em
+[[Fila-única]] e em `docs/IOS_ATALHO.md` do repositório.
+
+Subprocesso textual decodifica UTF-8 explicitamente e o ambiente
+delegado pede `PYTHONIOENCODING=utf-8`, para o Windows em cp1252 e o
+Python 3.15 (UTF-8 padrão) se comportarem igual. O canário de Python
+futuro (`tests-python-novo.yml`, semanal/manual, sem pesar PR) prova
+3.15t free-threaded e 3.16-dev; thread de fundo não herda
+`contextvars` no free-threaded. Suporte declarado continua
+3.10–3.15 — ver [[Python-3.10-a-3.15]].

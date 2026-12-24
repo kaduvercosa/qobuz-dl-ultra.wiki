@@ -13,8 +13,9 @@ Referência completa gerada do parser: `docs/COMANDOS.md` no repositório.
 | `search` | `interactive`, `i`, `fun` | Busca interativa de faixas/álbuns e baixa na hora |
 | `lucky <BUSCA>` | | Baixa os N primeiros resultados da busca, sem URL |
 | `inspect [ARQUIVO_OU_PASTA]` | | Inspeciona arquivo/pasta local — veja [[Inspect-COMMENT-e-links]] |
-| `retry [PASTA]` | | Repete faixas puladas/falhadas de álbuns já baixados (`.report.json`) |
-| `fila` | | Fila de links do Atalho do iOS: adicionar, listar, nome, repetir, limpar, baixar |
+| `retry [PASTA]` | | Sem pasta: baixa de novo só o que faltou/falhou da fila única (master, não lançado; `--simular`, `retry N`); com pasta: repete faixas puladas/falhadas de álbuns já baixados (`.report.json`) — [[Fila-única]] |
+| `adicionar LINK...` (`add`) | | Atalho exato de `fila adicionar` na fila única compartilhada, confirma com o nome (master, não lançado) — [[Fila-única]] |
+| `fila` | | Fila única compartilhada `udl`/Qobuz/Tidal (master, não lançado): adicionar, listar, nome, repetir, retry, limpar, remover, baixar — [[Fila-única]]; na 2.7.12 publicada, fila por programa/perfil |
 | `watch [PASTA]` | | Observa a pasta e injeta letras em arquivos novos (extra `watch`; o mesmo que `--watch`) |
 
 Uma lista de entrada do `dl` tem uma URL por linha; entradas concluídas
