@@ -14,7 +14,10 @@
   [[Canário-e-CI]]. O Python 3.15 é final desde 2026-10-09 (PEP 790), então
   entra como versão comum, sem `allow-prereleases`.
 - Dependências com marcadores por versão quando preciso (ex.: `tomli` só
-  abaixo do 3.11; `lyricsgenius` com teto abaixo do 3.11).
+  abaixo do 3.11 — piso `>=2.5.0` na master, ainda não lançado, com
+  `pyproject.toml` e `requirements.txt` sincronizados; a 2.7.12 do
+  PyPI declara o piso anterior — e `lyricsgenius` com teto abaixo do
+  3.11).
 - Ruff com `target-version = py310` e mypy com `python_version = 3.10`
   no `pyproject.toml` (o job do CI roda em 3.12 filtrando pelo baseline),
   para o código não usar sintaxe que quebre no 3.10.

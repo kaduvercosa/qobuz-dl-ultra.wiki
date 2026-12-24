@@ -30,7 +30,12 @@ README do repositório).
   (01–08, nota na 08), `organize` levando arquivos relacionados e
   removendo pasta esvaziada, desempenho dos outros modos (um parse
   por faixa, caches/inventário), `inspect` degradando com numpy
-  incompatível e nome do conteúdo ao adicionar por qualquer porta.
+  incompatível, nome do conteúdo ao adicionar por qualquer porta,
+  **aviso de demora** (nenhuma espera fica muda: linha viva aos 5 s,
+  espera conhecida de 4 s ou mais imediata, permanente aos 30 s;
+  `QOBUZ_DL_DEMORA=off|quiet|json` — [[Home-e-terminal]]) e o
+  resultado do Atalho sendo **só o resumo total da fila**, sem
+  barra/aviso/log intermediário ([[Fila-única]]).
   Detalhe em [[Estado-master-e-PyPI]].
 - Núcleo compartilhado `ultra-core` com os programas irmãos
   (tidal-dl-ultra, amazon-music-ultra, deezer-dl-ultra) e o orquestrador
@@ -60,7 +65,8 @@ Detalhes em [[Comandos]] e [[Login-e-conta]].
 - [[Login-e-conta]] — OAuth, token manual, onde o login fica, perfis.
 - [[Comandos]] — todos os comandos, atalhos, flags globais e códigos de
   saída.
-- [[Home-e-terminal]] — home/logo/versão cinza, ajuda, painéis e cor.
+- [[Home-e-terminal]] — home/logo/versão cinza, ajuda, painéis, cor e
+  aviso de demora (master, ainda não lançado).
 - [[Configuração]] — assistente de 6 etapas, `config.ini`, chaves.
 - [[Qualidade-real]] — pedida × entregue, álbum misto, pasta `[FLAC 24/96]`.
 - [[Inspect-COMMENT-e-links]] — `inspect`, painel `COMMENT` e links OSC 8
@@ -70,8 +76,9 @@ Detalhes em [[Comandos]] e [[Login-e-conta]].
 - [[Desempenho-e-paralelismo]] — downloads paralelos, pipeline, partes,
   segmentos, capa reutilizada por álbum e como ajustar sem estourar
   conexão/disco.
-- [[Fila-única]] — fila única `udl`/Qobuz/Tidal, `adicionar`, `retry`
-  e Atalho em 32 caracteres (master, ainda não lançado).
+- [[Fila-única]] — fila única `udl`/Qobuz/Tidal, `adicionar`, `retry`,
+  Atalho em 32 caracteres e resultado só com o resumo total da fila
+  (master, ainda não lançado).
 - [[Orquestrador-udl]] — um comando só para Qobuz/Tidal pela URL, com
   `udl search` perguntando Qobuz, Tidal ou Ambos e home com logo/versão cinza.
 - [[Python-3.10-a-3.15]] — versões suportadas e matriz de CI.

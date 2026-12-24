@@ -130,6 +130,7 @@ export QOBUZ_DL_PROFILE=trabalho
 | `QOBUZ_DL_FILA_DIR` | Caminho alternativo da fila |
 | `QOBUZ_DL_MXM_TRADUCAO`, `QOBUZ_DL_MXM_ISRC` | `off` desativa consultas específicas do Musixmatch |
 | `QOBUZ_DL_DISABLE_METADATA_CACHE` | `1` desliga o cache de metadados (leitura, até 12 h) |
+| `QOBUZ_DL_DEMORA` | Aviso de demora (master, ainda não lançado): `off` desliga, `quiet` cala até 60 s, `json` só evento estruturado em stderr — [[Home-e-terminal]] |
 
 Há variáveis adicionais para eventos/hooks, caixas de terminal, iCloud e
 modo Atalho — veja a seção de ambiente do README e

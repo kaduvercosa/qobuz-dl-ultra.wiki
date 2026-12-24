@@ -73,6 +73,12 @@ erro e nomes de campos, sem query.
   [[Qualidade-real]]; `--no-fallback` pula em vez de descer.
 - **Faixas faltando/falhadas**: `qobuz-dl retry` repete as puladas/falhas
   dos álbuns já baixados (usa o `.report.json` de cada álbum).
+- **Parece travado, sem dizer o motivo** (master, ainda não lançado;
+  na 2.7.12 do PyPI ainda não há): o aviso de demora mostra linha viva
+  aos 5 s e permanente `[!]` aos 30 s com operação, serviço, item,
+  decorrido, tentativa e motivo — se nada aparece em 30 s, confira se
+  não está com `--quiet` (cala até 60 s) ou `QOBUZ_DL_DEMORA=off`.
+  Veja [[Home-e-terminal]].
 
 ## Fila e Atalhos (iOS)
 
@@ -81,7 +87,11 @@ Se `qobuz-dl` não estiver no `PATH` do a-Shell, use
 marca de execução ativa por um intervalo: espere cerca de 30 segundos ou
 encerre o a-Shell e tente de novo. A fila recusa um segundo consumidor
 enquanto outra execução a processa; link que falhou: `qobuz-dl fila
-listar` e `qobuz-dl fila repetir`. O banner do Execute Long Command
+listar` e `qobuz-dl fila repetir` (na master, ainda não lançado,
+`qobuz-dl fila retry` baixa de novo só o que faltou/falhou — ver
+[[Fila-única]]). Na master, o resultado devolvido pelo Long Command é
+só o resumo total da fila, sem barra/aviso/log intermediário: progresso
+ao vivo é o banner, não o texto final. O banner do Execute Long Command
 precisa do comando `progress` do a-Shell e do app em primeiro plano —
 fluxo completo em [[Instalação-por-dispositivo]].
 

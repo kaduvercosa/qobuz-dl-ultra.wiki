@@ -81,7 +81,7 @@ para colar estão em `docs/ci-colavel/` (e na cópia entregue ao dono):
 
 | Arquivo | Destino | O que muda |
 | :--- | :--- | :--- |
-| `tests.yml` | `.github/workflows/tests.yml` | Ubuntu 3.10–3.15 + Windows 3.10/3.13 em PR/push; macOS 3.10/3.13 só semanal/manual; ffmpeg via choco; `PYTHONUTF8=1`; `-ra --tb=short` |
+| `tests.yml` | `.github/workflows/tests.yml` | Ubuntu 3.10–3.15 + Windows 3.10/3.13 em PR/push; macOS 3.10/3.13 só semanal/manual; ffmpeg/áudio real só no Ubuntu/Python 3.12; `-ra --tb=short` |
 | `arm64-semanal.yml` | `.github/workflows/arm64-semanal.yml` (novo) | Testes semanais em `ubuntu-24.04-arm` / Python 3.13 |
 | `canary.yaml` | `.github/workflows/canary.yaml` | Falha abre/reusa issue automática; e-mail vira `continue-on-error` |
 
@@ -151,3 +151,17 @@ futuro (`tests-python-novo.yml`, semanal/manual, sem pesar PR) prova
 3.15t free-threaded e 3.16-dev; thread de fundo não herda
 `contextvars` no free-threaded. Suporte declarado continua
 3.10–3.15 — ver [[Python-3.10-a-3.15]].
+
+## Aviso de demora (master, não lançado; PyPI 2.7.12)
+
+Nenhuma espera fica muda: linha viva aos 5 s, espera conhecida de 4 s
+ou mais imediata com contagem, permanente aos 30 s e no máximo uma
+por minuto, resumo final e aviso agregado no paralelo, com
+`sem dados há Xs` na barra. Sem thread nova em nenhuma plataforma
+(a-Shell incluso): tarefa do laço principal no caminho assíncrono e
+dormidas em fatias de até 1 s no síncrono. Tela estreita (< 60
+colunas, iPhone) abrevia numa linha física; não-TTY/pipe só recebe
+permanentes sem ANSI; `NO_COLOR`/`--no-color` sem cor; sem Unicode,
+ASCII; JSON só com evento em stderr; `--quiet` cala até 60 s; no
+Atalho só o batimento de 32 caracteres. Nunca token/URL com código.
+Detalhe em [[Home-e-terminal]].

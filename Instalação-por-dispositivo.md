@@ -127,10 +127,13 @@ resumo JSON para a lógica do Atalho e só vale junto com `--atalho`.
 > compartilhada** entre `udl`, Qobuz e Tidal (qualquer porta aceita
 > link dos dois serviços, `qobuz-dl adicionar` confirma com o nome,
 > `retry` baixa só o que faltou e o banner cabe em 32 caracteres) —
-> ver [[Fila-única]]. Na 2.7.12 publicada vale o fluxo acima, com
+> ver [[Fila-única]]. O texto devolvido pelo Long Command passa a
+> ser **só o resumo total da fila** (sem barra/aviso/log
+> intermediário) e a espera aparece no banner de 32 caracteres, sem
+> linha nova. Na 2.7.12 publicada vale o fluxo acima, com
 > fila por programa/perfil.
 
-Gerencie a fila com `qobuz-dl fila` / `fila adicionar|listar|nome|repetir|limpar|baixar`
+Gerencie a fila com `qobuz-dl fila` / `fila adicionar|listar|nome|repetir|retry|limpar|baixar` (`retry` na master, ainda não lançado)
 (ou `python3 -m qobuz_dl.fila`, útil dentro dos Atalhos). Fluxos
 avançados (fila sob download ativo, watchdog, limites do banner):
 `docs/IOS_ATALHO.md` no repositório.

@@ -2,7 +2,7 @@
 
 > Conferido em 2026-12-24 contra a branch `master` do GitHub
 > (`kaduvercosa/qobuz-dl-ultra`, `__version__ = "2.7.12"`, head
-> `37c123a`) e o PyPI (2.7.12).
+> `350bfea`) e o PyPI (2.7.12).
 > Esta página envelhece: em divergência, valem o `CHANGELOG.md` do
 > repositório e a página do pacote no PyPI.
 
@@ -98,9 +98,50 @@ PyPI**: quem instala recebe a 2.7.12 acima:
   conteúdo ao adicionar por qualquer porta; subprocesso textual em
   UTF-8 explícito (Windows cp1252) e canário de Python futuro
   (3.15t free-threaded/3.16-dev, semanal/manual).
+- **Aviso de demora:** nenhuma espera possível fica muda — 0–4 s
+  nada, linha viva aos 5 s (operação, serviço, item, decorrido,
+  tentativa, motivo e próxima tentativa), espera conhecida de 4 s ou
+  mais (Retry-After/429, cooldown, pausa, limite de banda) imediata
+  com contagem, linha permanente `[!]` aos 30 s e depois no máximo
+  uma por minuto, com fechamento/resumo das esperas de 30 s ou mais,
+  aviso agregado no paralelo e `sem dados há Xs` na barra. Vale em
+  download/retry, letras/fontes, MusicBrainz, capa, travas/SQLite/
+  fila, `organize`, `inspect`, `duplicates`, `cleanup`, `doctor`,
+  reconcile, `tags`, `lyrics`, sync, `watch`, hooks e login; tela
+  estreita do iPhone abrevia, não-TTY só recebe permanentes sem ANSI,
+  JSON só ganha evento estruturado em stderr, `--quiet` cala até
+  60 s, no Atalho continua só o batimento de até 32 caracteres e
+  nunca sai token/URL com código. Sem thread nova (a-Shell).
+  Desligar/ajustar: `QOBUZ_DL_DEMORA=off|quiet|json`. A ponte
+  `qobuz_dl/auxiliares/demora.py` delega ao `ultra_core.demora`
+  quando o núcleo o tiver e usa reserva local equivalente com o
+  núcleo publicado 0.9.4, sem mudar o pin. Veja
+  [[Home-e-terminal]] e [[Cross-platform]].
+- **Atalho: resultado é só o resumo total da fila:** no Execute Long
+  Command, o texto devolvido é só o resumo total (faixa avulsa,
+  álbum, playlist ou vídeo, sequencial ou paralelo, sucesso, parcial,
+  falha ou retry) — barra tqdm, aviso, erro e log intermediários não
+  vazam para o resultado; `--progress-json` e `--events -` também
+  ficam fora (arquivo de eventos continua valendo). Erro fatal antes
+  de haver resumo (login expirado, uso errado) continua sendo o
+  resultado, em vez de resultado vazio. Veja [[Fila-única]].
 - **CI:** o workflow de changelog publica o resultado também como
   artifact `changelog-<tag>` (`changelog.md` integral) para a
-  próxima release; prova real só na próxima tag.
+  próxima release; prova real só na próxima tag. **Ruff unificado**
+  num arquivo só (`ruff.yml` absorveu o antigo `ruff-autofix.yml`:
+  job `conferir` bloqueante em push/PR e job `corrigir` só no disparo
+  manual com `corrigir: true`); `actions/checkout` atualizado para a
+  **v7** (inclusive no `publicar-wiki.yml` e no modelo colável);
+  labels do Dependabot (`dependencies`/`github-actions`/`python`)
+  criadas e listadas de novo, com o par a-Shell
+  (`constraints-ashell.txt` + `requirements-ashell.txt`) fora da
+  varredura pip para o Dependabot voltar a rodar; piso do `tomli`
+  em `>=2.5.0` só no Python < 3.11 (`pyproject.toml` e
+  `requirements.txt` sincronizados); slug literal do Codecov
+  corrigido (`kaduvercosa/qobuz-dl-ultra`, meta de 84% mantida,
+  suíte local mediu 84,26% em 2026-12-24); vigia de demora isolado
+  entre testes e motivo do orçamento de nomes determinístico (sem
+  flaky de singular/plural nem motivo vazio). Veja [[Canário-e-CI]].
 
 Publicação (tag, release, PyPI) é decisão separada do merge; quando
 sair versão nova, as notas da release são as do changelog automático

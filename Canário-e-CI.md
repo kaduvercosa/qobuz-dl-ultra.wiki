@@ -39,7 +39,16 @@ campos.
   demais jobs os testes de áudio real são pulados e o resto da suíte é
   igual. Há ainda CI arm64 semanal (`arm64-semanal.yml`,
   `ubuntu-24.04-arm` / Python 3.13) em `.github/workflows/`.
-- **Ruff**: `ruff check .` + `ruff format --check .` no repositório inteiro.
+- **Ruff unificado** (master, 2026-12-24): um arquivo só,
+  `.github/workflows/ruff.yml`, absorveu o antigo `ruff-autofix.yml`
+  (removido). Em push/PR (e no disparo manual sem corrigir) o job
+  `conferir` (`Ruff lint + format`, só leitura) roda
+  `ruff check .` + `ruff format --check .` no repositório inteiro,
+  bloqueante; para corrigir automaticamente, dispare o workflow
+  **Ruff** manualmente com `corrigir: true` — o job `corrigir` ordena
+  os imports (`ruff check --select I --fix`), aplica
+  `ruff check . --fix` e `ruff format .` e commita na branch de onde
+  foi disparado.
 - **mypy**: `python_version = 3.10` no `pyproject.toml`, com
   `mypy-baseline.txt` obrigatório no CI — erro novo derruba, e baseline
   ausente também falha (não gera um novo e passa).
@@ -47,7 +56,27 @@ campos.
   também semanal); falso positivo vai para `tools/vulture_whitelist.py`.
 - **pip-audit** (ignorando só a CVE-2026-137940 do Pillow/ImageMath,
   sem correção publicada; remover o `--ignore-vuln` quando sair) e
-  Dependabot sem auto-merge.
+  Dependabot sem auto-merge. As labels `dependencies`/
+  `github-actions`/`python` foram criadas nos três repositórios ultra
+  em 2026-12-24 e voltaram aos dois blocos do `dependabot.yml`; o par
+  a-Shell inteiro (`constraints-ashell.txt` +
+  `requirements-ashell.txt`) fica fora da varredura pip — excluir só
+  as constraints fazia o Dependabot abortar a atualização inteira
+  ("references excluded file"), e bump automático em qualquer um dos
+  dois desfaz o propósito (versões observadas/validadas no aparelho);
+  `pyproject.toml` e `requirements.txt` continuam atualizados
+  normalmente (piso do `tomli` em `>=2.5.0` só no Python < 3.11, nos
+  dois sincronizados). `actions/checkout` está na **v7** nos
+  workflows (inclusive `publicar-wiki.yml`) e nos modelos coláveis.
+- **Codecov**: slug literal `kaduvercosa/qobuz-dl-ultra` no
+  `codecov.yml` (era a expressão de template não expandida), meta
+  project de 84% mantida sem baixar (suíte local mediu 84,26% em
+  2026-12-24, sem ffmpeg) e modelos `docs/ci-colavel/` completos e
+  idênticos aos workflows ativos.
+- **Testes sem flaky de demora/nomes**: fixture autouse no
+  `tests/conftest.py` isola o vigia de demora entre testes e o motivo
+  do orçamento de nomes é determinístico (sem singular/plural conforme
+  o relógio nem motivo vazio no Windows).
 
 Merge só com tudo correto: CI verde, apontamentos de review (incl.
 devin-ai) resolvidos ou provados sem defeito e conflitos resolvidos e

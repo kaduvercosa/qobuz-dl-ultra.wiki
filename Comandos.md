@@ -133,7 +133,7 @@ Valem antes do comando (`qobuz-dl -v stats`) e, as de saída, também depois:
 `--version`, `-r`/`--reset` (cria/reseta o config), `-p`/`--purge` (apaga o
 banco de IDs), `--sync-db PASTA`, `--find-duplicates PASTA` (fingerprint,
 extra `duplicates` + `fpcalc`), `--watch PASTA`, `-sc`/`--show-config`,
-`-v`/`--verbose`, `--quiet`, `--no-color` (respeita `NO_COLOR`), `--ui`,
+`-v`/`--verbose`, `--quiet` (na master, também sem barra de progresso), `--no-color` (respeita `NO_COLOR`), `--ui`,
 `--layout` (também `--interactive-layout`), `--log-level`,
 `--perfil NOME` (também `--profile`), `--proxy URL`. Nos downloads,
 `--max-workers` também responde por `--concurrency`.
@@ -168,3 +168,17 @@ automática de letras só nesta execução (padrão desligada; config
 Regras que valem em tudo: a qualidade mostrada é a **real do conteúdo**
 ([[Qualidade-real]]) e valor existente nunca é apagado com vazio — só
 substituído por valor novo.
+
+## Novidades da master (ainda não lançadas; PyPI segue 2.7.12)
+
+- **Aviso de demora:** nenhuma espera fica muda (linha viva aos 5 s,
+  espera conhecida de 4 s ou mais imediata com contagem, permanente
+  `[!]` aos 30 s e no máximo uma por minuto, agregado no paralelo);
+  `--quiet` cala até 60 s e `QOBUZ_DL_DEMORA=off|quiet|json` desliga/
+  ajusta. Detalhe em [[Home-e-terminal]].
+- **`--atalho` devolve só o resumo total da fila** em texto puro, sem
+  barra/aviso/log intermediário (o progresso ao vivo é o banner de até
+  32 caracteres); `--atalho-json` continua acrescentando a linha JSON
+  ao resumo. Veja [[Fila-única]].
+- **`--quiet` sem barra de progresso** (só avisos e erros), bom para
+  cron/scripts.

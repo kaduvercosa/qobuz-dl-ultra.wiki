@@ -50,6 +50,33 @@ Referência completa gerada do parser: `docs/COMANDOS.md` no repositório.
 `--ui auto|compact|comfortable` (densidade; `auto` detecta a largura) e
 `--layout auto|cartao|compacto|tabela` (seletor interativo;
 `interactive_layout` no `config.ini`). `--no-color`/`NO_COLOR` desliga as
-cores ANSI; `-v`/`--quiet`/`--log-level` controlam o diagnóstico. A cor de
+cores ANSI; `-v`/`--quiet`/`--log-level` controlam o diagnóstico (na
+`master`, `--quiet` também tira a barra de progresso). A cor de
 destaque aceita nome (`red`, `vermelho`, `azul`…) ou `R;G;B` — veja
 [[Configuração]].
+
+## Aviso de demora (master, ainda não lançado; PyPI segue 2.7.12)
+
+Nenhuma espera possível fica muda: 0–4 s sem progresso nada aparece;
+aos 5 s surge uma **linha viva** (operação, serviço, item, decorrido,
+tentativa, motivo e próxima tentativa), atualizada 1×/s; espera
+conhecida de 4 s ou mais (Retry-After/429, cooldown, pausa
+configurada, limite de banda) avisa de imediato com contagem
+regressiva; aos 30 s sai uma linha permanente `[!]`, depois no máximo
+uma por minuto, com fechamento e resumo final das esperas de 30 s ou
+mais. No paralelo é um aviso **agregado**, nunca uma linha por faixa;
+barra sem bytes há 5 s ganha `sem dados há Xs`.
+
+Vale para download/retry, letras e fontes, MusicBrainz, capa,
+travas/SQLite/fila, `organize`, `inspect`, `duplicates`, `cleanup`,
+`doctor`, reconcile, `tags`, `lyrics`, sync, `watch`, hooks e login
+(espera do usuário mostra validade, sem permanente). Tela estreita do
+iPhone abrevia sem quebrar; não-TTY/log só recebe linhas permanentes
+sem ANSI; `--json`/`--progress-json` não recebe texto (só evento
+estruturado em stderr); `--quiet` cala até 60 s; `NO_COLOR`/`--no-color`
+tiram a cor (rótulo em `accent_color`, resto na cor padrão); no Atalho
+do iOS nada de linha nova — o batimento de até 32 caracteres continua
+sendo a tela ([[Fila-única]]). Nunca token, URL com query/código ou
+segredo na linha. Sem thread nova (a-Shell): tarefa do laço principal
+e dormidas em fatias. Desligar/ajustar: `QOBUZ_DL_DEMORA=off|quiet|json`
+— veja [[Configuração]] e [[Estado-master-e-PyPI]].

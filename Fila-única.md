@@ -58,8 +58,19 @@ qobuz-dl fila baixar            # idem tidal-dl / udl fila baixar
   Programa dono não instalado: o item vai para falhos com a
   instrução de instalação e os demais seguem; `retry` depois de
   instalar resolve. Ctrl+C devolve o item à fila.
-- O resultado devolvido ao Atalho é **só texto puro** (sem JSON,
-  ANSI ou caixa); o JSON do programa dono é canal interno capturado
+- O resultado devolvido ao Atalho é **só o resumo total da fila**,
+  em texto puro (sem JSON, ANSI ou caixa), independente do tipo de
+  conteúdo (faixa avulsa, álbum, playlist ou vídeo, sequencial ou
+  paralelo, sucesso, parcial, falha ou retry): barra de progresso
+  tqdm, aviso, erro e log intermediários não vazam para o texto
+  final, e `--progress-json`/`--events -` também ficam fora
+  (arquivo de eventos continua valendo). Erro fatal antes de haver
+  resumo (login expirado, uso errado) continua sendo o resultado,
+  em vez de resultado vazio; o resumo começa pelo status e pelos
+  totais e segue com um bloco por tipo (`[ ÁLBUM ]`, `[ PLAYLIST ]`,
+  `[ FAIXA ]`…). O aviso de demora não entra como linha nova: a
+  espera aparece no batimento de até 32 caracteres (`Nova tentativa
+  em 18 s`). O JSON do programa dono é canal interno capturado
   e é lido mesmo com código de saída 1. Álbum parcial (ex.: 12/13
   faixas) aparece como parcial, com nome, faixa que faltou e motivo
   curto — nunca só o ID nem `saiu com código 1`. O banner do iOS
