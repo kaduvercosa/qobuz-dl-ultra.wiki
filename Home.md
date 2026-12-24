@@ -35,7 +35,11 @@ README do repositório).
   espera conhecida de 4 s ou mais imediata, permanente aos 30 s;
   `QOBUZ_DL_DEMORA=off|quiet|json` — [[Home-e-terminal]]) e o
   resultado do Atalho sendo **só o resumo total da fila**, sem
-  barra/aviso/log intermediário ([[Fila-única]]).
+  barra/aviso/log intermediário ([[Fila-única]]), **faixa avulsa
+  direta nomeada no resumo** (`Artista — Título` em sucesso/parcial/
+  falha/já existia, PR #119), auditoria proxy/docs (PR #120) e
+  pre-commit/piso do Ruff alinhados ao CI (v0.17.8, PR #121;
+  head `c9726f3`).
   Detalhe em [[Estado-master-e-PyPI]].
 - Núcleo compartilhado `ultra-core` com os programas irmãos
   (tidal-dl-ultra, amazon-music-ultra, deezer-dl-ultra) e o orquestrador
