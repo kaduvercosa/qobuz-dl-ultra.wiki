@@ -14,7 +14,7 @@
   [[Canário-e-CI]]. O Python 3.15 é final desde 2026-10-09 (PEP 790), então
   entra como versão comum, sem `allow-prereleases`.
 - Dependências com marcadores por versão quando preciso (ex.: `tomli` só
-  abaixo do 3.11 — piso `>=2.5.0` na publicado no PyPI (2.8.1 atual), com
+  abaixo do 3.11 — piso `>=2.5.0` na publicado no PyPI (2.8.3 atual), com
   `pyproject.toml` e `requirements.txt` sincronizados; a 2.7.12 do
   PyPI declara o piso anterior — e `lyricsgenius` com teto abaixo do
   3.11).
@@ -26,7 +26,7 @@ Ao sair um Python novo: acrescentar à matriz do `tests.yml`, ao classifier
 do `pyproject.toml` e a esta página, na mesma fatia — e só declarar suporte
 depois do CI verde na versão nova.
 
-Canário de Python futuro (publicado no PyPI; 2.8.1 atual): o workflow
+Canário de Python futuro (publicado no PyPI; 2.8.3 atual): o workflow
 `tests-python-novo.yml` roda só no semanal/manual provando 3.15t
 free-threaded e 3.16-dev, sem declarar suporte novo; subprocesso
 textual lê UTF-8 explícito e o filho recebe

@@ -61,7 +61,7 @@ Os links também são gravados em tags próprias (FLAC:
 `QOBUZ_APP_*_URL`/`APPLE_MUSIC_*_URL`; MP3: frames `WXXX`), acompanhando
 o `COMMENT`; `--no-link-tags` (ou `no_link_tags = true`) desliga.
 
-## COMMENT com categorias (desde a 2.8.0; 2.8.1 atual)
+## COMMENT com categorias (desde a 2.8.0; 2.8.3 atual)
 
 Na versão publicada (a 2.7.12 trazia o COMMENT destrinchado
 sem categorias), cada parte do COMMENT mora num slot de endereço

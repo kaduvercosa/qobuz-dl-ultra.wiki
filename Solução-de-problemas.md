@@ -73,8 +73,8 @@ erro e nomes de campos, sem query.
   [[Qualidade-real]]; `--no-fallback` pula em vez de descer.
 - **Faixas faltando/falhadas**: `qobuz-dl retry` repete as puladas/falhas
   dos álbuns já baixados (usa o `.report.json` de cada álbum).
-- **Parece travado, sem dizer o motivo** (publicado no PyPI (2.8.1 atual);
-  na 2.8.1 do PyPI já há): o aviso de demora mostra linha viva
+- **Parece travado, sem dizer o motivo** (publicado no PyPI (2.8.3 atual);
+  na 2.8.3 do PyPI já há): o aviso de demora mostra linha viva
   aos 5 s e permanente `[!]` aos 30 s com operação, serviço, item,
   decorrido, tentativa e motivo — se nada aparece em 30 s, confira se
   não está com `--quiet` (cala até 60 s) ou `QOBUZ_DL_DEMORA=off`.
@@ -87,7 +87,7 @@ Se `qobuz-dl` não estiver no `PATH` do a-Shell, use
 marca de execução ativa por um intervalo: espere cerca de 30 segundos ou
 encerre o a-Shell e tente de novo. A fila recusa um segundo consumidor
 enquanto outra execução a processa; link que falhou: `qobuz-dl fila
-listar` e `qobuz-dl fila repetir` (na publicado no PyPI (2.8.1 atual),
+listar` e `qobuz-dl fila repetir` (na publicado no PyPI (2.8.3 atual),
 `qobuz-dl fila retry` baixa de novo só o que faltou/falhou — ver
 [[Fila-única]]). Na master, o resultado devolvido pelo Long Command é
 só o resumo total da fila, sem barra/aviso/log intermediário: progresso

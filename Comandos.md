@@ -14,8 +14,8 @@ Referência completa gerada do parser: `docs/COMANDOS.md` no repositório.
 | `lucky <BUSCA>` | | Baixa os N primeiros resultados da busca, sem URL |
 | `inspect [ARQUIVO_OU_PASTA]` | | Inspeciona arquivo/pasta local — veja [[Inspect-COMMENT-e-links]] |
 | `retry [PASTA]` | | Sem pasta: baixa de novo só o que faltou/falhou da fila única (publicado; `--simular`, `retry N`); com pasta: repete faixas puladas/falhadas de álbuns já baixados (`.report.json`) — [[Fila-única]] |
-| `adicionar LINK...` (`add`) | | Atalho exato de `fila adicionar` na fila única compartilhada, confirma com o nome (publicado no PyPI; 2.8.1 atual) — [[Fila-única]] |
-| `fila` | | Fila única compartilhada `udl`/Qobuz/Tidal (publicado no PyPI; 2.8.1 atual): adicionar, listar, nome, repetir, retry, limpar, remover, baixar — [[Fila-única]]; na 2.7.12 publicada, fila por programa/perfil |
+| `adicionar LINK...` (`add`) | | Atalho exato de `fila adicionar` na fila única compartilhada, confirma com o nome (publicado no PyPI; 2.8.3 atual) — [[Fila-única]] |
+| `fila` | | Fila única compartilhada `udl`/Qobuz/Tidal (publicado no PyPI; 2.8.3 atual): adicionar, listar, nome, repetir, retry, limpar, remover, baixar — [[Fila-única]]; na 2.7.12 publicada, fila por programa/perfil |
 | `watch [PASTA]` | | Observa a pasta e injeta letras em arquivos novos (extra `watch`; o mesmo que `--watch`) |
 
 Uma lista de entrada do `dl` tem uma URL por linha; entradas concluídas
@@ -169,7 +169,7 @@ Regras que valem em tudo: a qualidade mostrada é a **real do conteúdo**
 ([[Qualidade-real]]) e valor existente nunca é apagado com vazio — só
 substituído por valor novo.
 
-## Novidades da master (ainda não lançadas; PyPI na 2.8.1)
+## Novidades publicadas (PyPI na 2.8.3)
 
 - **Aviso de demora:** nenhuma espera fica muda (linha viva aos 5 s,
   espera conhecida de 4 s ou mais imediata com contagem, permanente

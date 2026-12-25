@@ -8,16 +8,25 @@ independente, sem afiliação com o Qobuz; use de acordo com os termos do
 serviço e a legislação aplicável. Licença GPL-3.0 (créditos completos no
 README do repositório).
 
-- **Publicado no PyPI: 2.8.1** (2026-12-25, release `v2.8.1`; núcleo
-  `ultra-core` atual **0.10.4**, pin `ultra-core>=0.10.4,<0.11`). É a
-  versão que o `pip install` entrega. A `master` segue na 2.8.1, sem
+- **Publicado no PyPI: 2.8.3** (2026-12-25, release `v2.8.3`; núcleo
+  `ultra-core` atual **0.10.6**, pin `ultra-core>=0.10.6,<0.11`). É a
+  versão que o `pip install` entrega. A `master` segue na 2.8.3, sem
   código não lançado além de sincronização de documentação pós-release.
   Detalhe em [[Estado-master-e-PyPI]].
-- Novidades da 2.8.1: **progresso escalonado do Atalho** (nome da
-  música + etapa inteira em até 32 caracteres, provedor + sincronizada
-  da letra numa tela só), **anel cumulativo** na rodada inteira (sem
-  timeout do iOS entre links), **heartbeat só no Atalho** (nunca no
-  terminal) e **diff do COMMENT** sem cabeçalho duplicado.
+- Novidades da 2.8.3: **formato e local da letra configuráveis**
+  (`lyrics_format = lrc|ttml|ambos` ×
+  `lyrics_location = embutida|arquivo|ambos`; padrão `lrc` + `embutida`,
+  com original e tradução no mesmo timestamp) e **TTML opcional**
+  (`LYRICS_TTML` embutido e/ou arquivo `.ttml`), com
+  `lyrics_word_sync` independente.
+- Na 2.8.2: progresso do Atalho **ordenado por item** (faixas e vídeos
+  na ordem total, numeração geral, 1 s por tela, sem intercalar no
+  paralelo) e extras compilados fora do iOS (`rapidfuzz`/`brotli` não
+  quebram mais a instalação no a-Shell).
+- Na 2.8.1: **progresso escalonado do Atalho** (nome da música + etapa
+  inteira em até 32 caracteres, provedor + sincronizada da letra numa
+  tela só), **anel cumulativo**, **heartbeat só no Atalho** e **diff do
+  COMMENT** sem cabeçalho duplicado.
 - Desde a 2.8.0: **fila única compartilhada** `udl`/Qobuz/Tidal com
   `qobuz-dl adicionar`, `retry` baixando só o que faltou/falhou,
   **COMMENT com categorias e endereço fixo** (01–08, nota na 08),
@@ -70,7 +79,7 @@ Detalhes em [[Comandos]] e [[Login-e-conta]].
 - [[Orquestrador-udl]] — um comando só para Qobuz/Tidal pela URL, com
   `udl search` perguntando Qobuz, Tidal ou Ambos e home com logo/versão cinza.
 - [[Python-3.10-a-3.15]] — versões suportadas e matriz de CI.
-- [[Cross-platform]] — Windows/macOS/Linux/iOS/Termux na 2.8.1
+- [[Cross-platform]] — Windows/macOS/Linux/iOS/Termux na 2.8.3
   publicada e o que vale em todo sistema.
 - [[Canário-e-CI]] — canário diário da API, CI Windows/macOS/Linux e
   qualidade, desenvolvimento (checkout, testes, a-Shell) e releases.

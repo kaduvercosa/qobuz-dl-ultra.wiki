@@ -55,7 +55,7 @@ cores ANSI; `-v`/`--quiet`/`--log-level` controlam o diagnóstico (na
 destaque aceita nome (`red`, `vermelho`, `azul`…) ou `R;G;B` — veja
 [[Configuração]].
 
-## Aviso de demora (publicado; 2.8.1 atual no PyPI)
+## Aviso de demora (publicado; 2.8.3 atual no PyPI)
 
 Nenhuma espera possível fica muda: 0–4 s sem progresso nada aparece;
 aos 5 s surge uma **linha viva** (operação, serviço, item, decorrido,

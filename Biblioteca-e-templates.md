@@ -172,10 +172,19 @@ créditos.
 
 ### Letras
 
-Letras sincronizadas podem ir embutidas nas tags e/ou em `.lrc` ao lado; a
-busca ocorre ao baixar quando letras estão habilitadas e `--no-lyrics`
-desativa numa execução. Controlam: `lyrics`, `lyrics_providers`,
-`lyrics_translation_lang`, `lyrics_word_sync`, `embed_lyrics`, `save_lrc`.
+Letras sincronizadas têm formato e local configuráveis (2.8.3):
+`lyrics_format = lrc|ttml|ambos` ×
+`lyrics_location = embutida|arquivo|ambos`. O padrão é `lrc` +
+`embutida`, com original e tradução no mesmo timestamp — formato
+confirmado no Neutron Player. TTML pode ir embutido (`LYRICS_TTML`)
+e/ou em arquivo `.ttml` ao lado; players que priorizam a letra embutida
+podem ignorar o sidecar. `lyrics_word_sync` é independente: desligado
+mantém o LRC principal por linha, e o TTML preserva tempos por palavra
+quando a fonte os traz. A busca ocorre ao baixar quando letras estão
+habilitadas e `--no-lyrics` desativa numa execução. Controlam:
+`lyrics`, `lyrics_providers`, `lyrics_translation_lang`,
+`lyrics_word_sync`, `lyrics_format`, `lyrics_location`, `embed_lyrics`,
+`save_lrc` (o legado `lyrics_ttml` é migrado).
 
 A cascata inclui Qobuz, LrcRed, BetterLyrics, BiniLyrics, Musixmatch,
 Unison, LyricsPlus, SimpMusic, LRCLIB, KuGou e Megalobiz; restrinja com

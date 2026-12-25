@@ -1,7 +1,7 @@
 # Desempenho e paralelismo
 
 Como o download paralelo funciona (publicado desde a 2.7.9 e presente
-na 2.8.1 atual; estado master × PyPI em [[Estado-master-e-PyPI]]):
+na 2.8.3 atual; estado master × PyPI em [[Estado-master-e-PyPI]]):
 
 - **Pool com backpressure**: número fixo de workers consumindo fila limitada
   (`workers × 2`) do núcleo `ultra-core`; lote enorme não enfileira tudo de

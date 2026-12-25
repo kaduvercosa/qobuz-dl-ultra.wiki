@@ -1,7 +1,7 @@
 # Fila única compartilhada
 
-> **Estado: publicado no PyPI** — fila única desde a 2.8.0; 2.8.1 atual (2026-12-25).
-> Quem instala do PyPI recebe a **2.8.1**, já com a fila única
+> **Estado: publicado no PyPI** — fila única desde a 2.8.0; 2.8.3 atual (2026-12-25).
+> Quem instala do PyPI recebe a **2.8.3**, já com a fila única
 > abaixo e o progresso escalonado do Atalho. Detalhe no
 > repositório: `docs/IOS_ATALHO.md`.
 
