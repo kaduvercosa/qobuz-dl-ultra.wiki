@@ -1,15 +1,8 @@
 # Cross-platform: Windows, macOS, Linux, iOS/a-Shell e Termux
 
-> Estado: fatia **publicada na 2.7.12** (PyPI e release `v2.7.12`,
-> 2026-12-22; núcleo `ultra-core` atual 0.9.4). As tags `v2.7.10` e
-> `v2.7.11` foram queimadas sem PyPI. Instalação por aparelho em
-> [[Instalação-por-dispositivo]]; estado master × PyPI em
-> [[Estado-master-e-PyPI]]; problemas de caminho no Windows em
-> [[Solução-de-problemas]].
-
 Adoção da fatia cross-platform do núcleo (`ultra_core.plataforma`,
-PR #34 do ultra-core). O pin continua `ultra-core>=0.9.1,<0.10`,
-sem subir o piso: `qobuz_dl/auxiliares/plataforma.py` é uma **ponte
+PR #34 do ultra-core). Na 2.8.1 o pin é `ultra-core>=0.10.4,<0.11` (na 2.8.0 era `>=0.10.0`)
+(núcleo 0.10.0 publicado primeiro): `qobuz_dl/auxiliares/plataforma.py` é uma **ponte
 de compatibilidade** que delega ao núcleo quando ele tem as
 primitivas e usa reserva local equivalente com um núcleo anterior à
 fatia, sem mudar chamador.
@@ -81,15 +74,17 @@ para colar estão em `docs/ci-colavel/` (e na cópia entregue ao dono):
 
 | Arquivo | Destino | O que muda |
 | :--- | :--- | :--- |
-| `tests.yml` | `.github/workflows/tests.yml` | Ubuntu 3.10–3.15 + Windows 3.10/3.13 em PR/push; macOS 3.10/3.13 só semanal/manual; ffmpeg/áudio real só no Ubuntu/Python 3.12; `-ra --tb=short` |
+| `tests.yml` | `.github/workflows/tests.yml` | Ubuntu 3.10–3.15 + Windows 3.10/3.13 em PR/push; macOS 3.10/3.13 só semanal/manual; ffmpeg só no Ubuntu/Python 3.12; modelo novo sem `PYTHONUTF8` forçado aguardando colagem; `-ra --tb=short` |
 | `arm64-semanal.yml` | `.github/workflows/arm64-semanal.yml` (novo) | Testes semanais em `ubuntu-24.04-arm` / Python 3.13 |
 | `canary.yaml` | `.github/workflows/canary.yaml` | Falha abre/reusa issue automática; e-mail vira `continue-on-error` |
 
 Estado em 2026-12-22: o `tests.yml` com Windows/macOS **já está ativo**
-e o **ffmpeg já roda só em 1 job** (Ubuntu/Python 3.12, com
-`QOBUZ_REQUIRE_REAL_TOOLS=1` só nele; nos demais, testes de áudio real
-pulados). O `pip-audit` ignora só a CVE-2026-137940 do Pillow, sem
-correção publicada. Foi esse CI que
+e o modelo `docs/ci-colavel/tests.yml` aguarda o dono colar por
+cima do workflow ativo `.github/workflows/tests.yml` para o ffmpeg
+ficar só no job Ubuntu/Python 3.12 (resumo robusto com delimitador único no
+heredoc do `GITHUB_OUTPUT`, e-mail/step summary só com o fim do log,
+ffmpeg só se ausente no runner e `pip-audit` ignorando só a
+CVE-2026-137940 do Pillow, sem correção publicada). Foi esse CI que
 expôs o exit 15 do Windows (`os.kill(SIGTERM)` no teste de sinais mata
 o processo no Windows, onde não há sinal de verdade) e as falhas de
 separador de caminho; as correções entraram no PR #84 (mergeado em
@@ -102,11 +97,10 @@ macOS 3.10/3.13 roda só no schedule semanal e no
 arm64 escassa cancelava job sem runner em ~15 min; em PR/push os
 jobs macOS são pulados).
 `arm64-semanal.yml` e o `canary.yaml` melhorado (issue automática +
-e-mail `continue-on-error`) já estão em `.github/workflows/`. O estado
-de cada modelo colável está em `docs/ci-colavel/README.md`. Pendência
-honesta: os **secrets de e-mail do CI estão inválidos** — o alerta por
-e-mail não chega até o dono corrigi-los; confira a aba Actions. Veja
-[[Canário-e-CI]].
+e-mail `continue-on-error`) continuam **aguardando colagem manual** do
+dono em `.github/workflows/`; enquanto não colar, não há CI arm64 nem
+alerta por issue para afirmar. O estado de cada modelo está em
+`docs/ci-colavel/README.md`.
 
 
 ## Windows: caminhos, iCloud e arquivo em uso
@@ -114,6 +108,7 @@ e-mail não chega até o dono corrigi-los; confira a aba Actions. Veja
 - A pasta resolvida nunca é devolvida com o prefixo estendido `\\?\`: ele é detalhe de chamada ao Win32, não identidade da pasta. Prefixo já gravado é normalizado na leitura e UNC continua `\\servidor\share\...`.
 - Fora de iOS/macOS, candidatos iCloud do a-Shell não são fingidos: no Windows/Linux, `icloud:` só resolve com `QOBUZ_DL_ICLOUD` apontando para uma pasta existente.
 - Substituição/renomeação/remoção atômicas repetem sob WinError 5/32/33 (leitor, antivírus ou outro comando segurando o arquivo), incluindo fila, journals, config e credenciais.
+- A fila do Atalho é única e compartilhada entre Qobuz, Tidal e `udl` (`<config ultra-dl>/fila`; no iOS/a-Shell, `Documents/.ultra-dl/fila`; `ULTRA_DL_FILA_DIR` muda o lugar p/ os três, variáveis antigas no mesmo lugar): qualquer porta aceita link dos dois serviços (`qobuz-dl adicionar "LINK"` é alias exato de `fila adicionar`, como no ultra-core; `--simular` não grava nem consulta o nome e flags depois do link ficam guardadas no item), quem baixa delega o link do outro programa ao dono e o perfil fica gravado no item. Detalhes em `docs/IOS_ATALHO.md` do repositório.
 - A imagem Docker inclui `/setup/iniciar.py` e o usa como entrypoint; o compose monta o mesmo caminho.
 
 ## Extras opcionais e ponte de utilidades (a partir da 2.7.12)
@@ -131,37 +126,25 @@ e-mail não chega até o dono corrigi-los; confira a aba Actions. Veja
   presente, pacote avulso quando instalado, ou reserva
   local equivalente -- sem apertar o pin do núcleo.
 
-## Fila única e Python futuro (master, ainda não lançado)
 
-Na `master` (ainda não no PyPI), a fila do Atalho é única e
-compartilhada entre Qobuz, Tidal e `udl`
-(`<config ultra-dl>/fila`; no iOS/a-Shell,
-`Documents/.ultra-dl/fila`; `ULTRA_DL_FILA_DIR` muda o lugar para os
-três, variáveis antigas no mesmo lugar): qualquer porta aceita link
-dos dois serviços (`qobuz-dl adicionar "LINK"` é alias exato de
-`fila adicionar`; `--simular` não grava nem consulta o nome e flags
-depois do link ficam guardadas no item), quem baixa delega o link do
-outro programa ao dono e o perfil fica gravado no item. Detalhes em
-[[Fila-única]] e em `docs/IOS_ATALHO.md` do repositório.
+## Python futuro (a partir da 2.8.0)
 
 Subprocesso textual decodifica UTF-8 explicitamente e o ambiente
 delegado pede `PYTHONIOENCODING=utf-8`, para o Windows em cp1252 e o
-Python 3.15 (UTF-8 padrão) se comportarem igual. O canário de Python
-futuro (`tests-python-novo.yml`, semanal/manual, sem pesar PR) prova
-3.15t free-threaded e 3.16-dev; thread de fundo não herda
-`contextvars` no free-threaded. Suporte declarado continua
-3.10–3.15 — ver [[Python-3.10-a-3.15]].
+Python 3.15 (UTF-8 padrão) se comportarem igual. O modelo colável
+`docs/ci-colavel/tests-python-novo.yml` prova 3.15t free-threaded e
+3.16-dev só no semanal/manual, sem pesar PR; ele ainda não está ativo
+até ser colado em `.github/workflows/tests-python-novo.yml` e rodado
+manual uma vez.
 
-## Aviso de demora (master, não lançado; PyPI 2.7.12)
+## Aviso de demora (a partir da 2.8.0)
 
-Nenhuma espera fica muda: linha viva aos 5 s, espera conhecida de 4 s
-ou mais imediata com contagem, permanente aos 30 s e no máximo uma
-por minuto, resumo final e aviso agregado no paralelo, com
-`sem dados há Xs` na barra. Sem thread nova em nenhuma plataforma
-(a-Shell incluso): tarefa do laço principal no caminho assíncrono e
-dormidas em fatias de até 1 s no síncrono. Tela estreita (< 60
-colunas, iPhone) abrevia numa linha física; não-TTY/pipe só recebe
-permanentes sem ANSI; `NO_COLOR`/`--no-color` sem cor; sem Unicode,
-ASCII; JSON só com evento em stderr; `--quiet` cala até 60 s; no
-Atalho só o batimento de 32 caracteres. Nunca token/URL com código.
-Detalhe em [[Home-e-terminal]].
+Nenhuma espera fica muda: linha viva aos 5 s, espera conhecida ≥ 4 s imediata, permanente aos 30 s e ≤ 1/min, resumo final, agregado no paralelo e `sem dados há Xs` na barra. Sem thread nova (a-Shell), tela estreita abreviada, JSON só com evento em stderr, `--quiet` até 60 s, Atalho com banner escalonado de 32 caracteres (nome + etapa inteira, ordem real) e anel cumulativo na rodada (fila/retry/delegado somam offset, nunca zeram entre links); no terminal, download/fila/retry sem heartbeat do modo intercalado na árvore paralela, só espera real de dentro avisa. Nunca token/URL com código.
+
+## Resumo do Atalho sempre nomeado (a partir da 2.8.0)
+
+O texto final do `--atalho` nomeia cada item `Artista — Título` (playlist: o nome dela) — faixa avulsa direto (`dl --atalho "LINK"`), álbum, playlist e vídeo delegado, fila `adicionar`/`baixar`, `retry` e delegado pelo `udl`, em sucesso, parcial, falha ou já existia. Faixa avulsa nunca sai só como contagem agregada (`✓ 1 faixa`); nome longo divide o orçamento entre artista e título. Vídeo delegado conta como vídeo (`1 vídeo`, `1 novo`), nunca como faixa — inclusive vídeo dentro de álbum/playlist misto, que conta separado das faixas; o mesmo vídeo repetido em formas diferentes do link (inicial, pendente ou falho do retry) baixa uma vez só e aparece uma vez no resumo, e o destino pedido no item (`-d PASTA`) vai para o programa dono, que monta a pasta artista/álbum dentro dele. Só o resumo total em texto puro volta ao Atalho (sem barra/log/JSON/ANSI vazando); o banner ao vivo é escalonado (2.8.1 preparada): nome da música + etapa inteira em ≤ 32 (`[01/10] Nome - Download` → Capa → Letra → provedor + sincronizada numa tela só (`LRCRED - sincronizada`; com tradução, `Musixmatch sync/tradução`) → Tags → Pronta ✓), ordem real sequencial/paralelo, intermediárias atrasadas coalescem e Pronta/Falha nunca são descartadas.
+
+## ffmpeg: descoberta segura (a partir da 2.8.0)
+
+Todos os usos (remux segmentado, integridade, `inspect`, capa sem Pillow, ReplayGain, `doctor`) resolvem o ffmpeg pelo mesmo helper (`auxiliares/ffmpeg.py`, ponte/reserva local enquanto o ultra-core publicado não tem `ultra_core.ffmpeg`): explícito (`--ffmpeg-location` ou `ffmpeg_location` no `config.ini`, pasta ou arquivo estilo yt-dlp, com expansão de `~`/variáveis; inválido avisa e não cai para outro) > PATH sem a pasta atual (nunca `./bin/ffmpeg` do cwd; no Windows só `.exe`/`.com`, wrapper `.bat`/`.cmd` recusado) > `$APPDIR/bin` do a-Shell. `~/Documents/bin/ffmpeg.wasm` não é executável pelo Python — o nativo tem prioridade e o wasm é ignorado com aviso. Sonda de versão/features com cache; remux com preflight antes dos segmentos, timeout e kill no cancelamento; timeout/erro de execução/feature ausente são "não verificado", nunca "corrompido". O `doctor` mostra origem/versão/features e trata `ffprobe` como só informativo (o programa não o usa).

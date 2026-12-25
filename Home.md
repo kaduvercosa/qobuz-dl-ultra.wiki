@@ -8,39 +8,24 @@ independente, sem afiliação com o Qobuz; use de acordo com os termos do
 serviço e a legislação aplicável. Licença GPL-3.0 (créditos completos no
 README do repositório).
 
-- **Publicado no PyPI: 2.7.12** (2026-12-22, release `v2.7.12`; núcleo
-  `ultra-core` atual **0.9.4**, pin `ultra-core>=0.9.1,<0.10`). É a
-  versão que o `pip install` entrega, já com a fatia cross-platform
-  (Windows/macOS/Linux/iOS-a-Shell/Termux), as correções de caminho do
-  Windows e a normalização de `get_track_url`. As tags `v2.7.10` e
-  `v2.7.11` foram queimadas sem publicação no PyPI — não procure essas
-  versões. Detalhe honesto em [[Estado-master-e-PyPI]].
-- Novidades da 2.7.12: **tradução automática de letras opt-in** (padrão
-  desligada; só entra sem tradução humana e o `COMMENT` marca
-  `tradução automática`), **pasta só com o artista principal**
-  (`{album_artist}`/`{artist}` da pasta mostram só o 1º artista; tags e
-  créditos continuam completos; `organize --dry-run` reorganiza as
-  pastas existentes) e `cryptography`/`keyring` como **extras
-  opcionais** (`crypto`/`keyring`, com degradação elegante sem eles).
-- **Na `master`, ainda não lançado** (conferido em 2026-12-24; quem
-  instala do PyPI continua na 2.7.12): **fila única compartilhada**
-  `udl`/Qobuz/Tidal com `qobuz-dl adicionar`, `retry` baixando só o
-  que faltou/falhou e Atalho em telas de até 32 caracteres
-  ([[Fila-única]]), **COMMENT com categorias e endereço fixo**
-  (01–08, nota na 08), `organize` levando arquivos relacionados e
-  removendo pasta esvaziada, desempenho dos outros modos (um parse
-  por faixa, caches/inventário), `inspect` degradando com numpy
-  incompatível, nome do conteúdo ao adicionar por qualquer porta,
-  **aviso de demora** (nenhuma espera fica muda: linha viva aos 5 s,
-  espera conhecida de 4 s ou mais imediata, permanente aos 30 s;
-  `QOBUZ_DL_DEMORA=off|quiet|json` — [[Home-e-terminal]]) e o
-  resultado do Atalho sendo **só o resumo total da fila**, sem
-  barra/aviso/log intermediário ([[Fila-única]]), **faixa avulsa
-  direta nomeada no resumo** (`Artista — Título` em sucesso/parcial/
-  falha/já existia, PR #119), auditoria proxy/docs (PR #120) e
-  pre-commit/piso do Ruff alinhados ao CI (v0.17.8, PR #121;
-  head `c9726f3`).
+- **Publicado no PyPI: 2.8.1** (2026-12-25, release `v2.8.1`; núcleo
+  `ultra-core` atual **0.10.4**, pin `ultra-core>=0.10.4,<0.11`). É a
+  versão que o `pip install` entrega. A `master` segue na 2.8.1, sem
+  código não lançado além de sincronização de documentação pós-release.
   Detalhe em [[Estado-master-e-PyPI]].
+- Novidades da 2.8.1: **progresso escalonado do Atalho** (nome da
+  música + etapa inteira em até 32 caracteres, provedor + sincronizada
+  da letra numa tela só), **anel cumulativo** na rodada inteira (sem
+  timeout do iOS entre links), **heartbeat só no Atalho** (nunca no
+  terminal) e **diff do COMMENT** sem cabeçalho duplicado.
+- Desde a 2.8.0: **fila única compartilhada** `udl`/Qobuz/Tidal com
+  `qobuz-dl adicionar`, `retry` baixando só o que faltou/falhou,
+  **COMMENT com categorias e endereço fixo** (01–08, nota na 08),
+  `organize` levando arquivos relacionados e removendo pasta
+  esvaziada, **aviso de demora** (nenhuma espera fica muda) e o
+  resultado do Atalho sendo **só o resumo total da fila**, com cada
+  item nomeado `Artista — Título`. Veja [[Fila-única]] e
+  [[Home-e-terminal]].
 - Núcleo compartilhado `ultra-core` com os programas irmãos
   (tidal-dl-ultra, amazon-music-ultra, deezer-dl-ultra) e o orquestrador
   `udl`/`ultra-dl`, **publicado** no ultra-core — veja
@@ -70,7 +55,7 @@ Detalhes em [[Comandos]] e [[Login-e-conta]].
 - [[Comandos]] — todos os comandos, atalhos, flags globais e códigos de
   saída.
 - [[Home-e-terminal]] — home/logo/versão cinza, ajuda, painéis, cor e
-  aviso de demora (master, ainda não lançado).
+  aviso de demora.
 - [[Configuração]] — assistente de 6 etapas, `config.ini`, chaves.
 - [[Qualidade-real]] — pedida × entregue, álbum misto, pasta `[FLAC 24/96]`.
 - [[Inspect-COMMENT-e-links]] — `inspect`, painel `COMMENT` e links OSC 8
@@ -81,12 +66,11 @@ Detalhes em [[Comandos]] e [[Login-e-conta]].
   segmentos, capa reutilizada por álbum e como ajustar sem estourar
   conexão/disco.
 - [[Fila-única]] — fila única `udl`/Qobuz/Tidal, `adicionar`, `retry`,
-  Atalho em 32 caracteres e resultado só com o resumo total da fila
-  (master, ainda não lançado).
+  Atalho em 32 caracteres e resultado só com o resumo total da fila.
 - [[Orquestrador-udl]] — um comando só para Qobuz/Tidal pela URL, com
   `udl search` perguntando Qobuz, Tidal ou Ambos e home com logo/versão cinza.
 - [[Python-3.10-a-3.15]] — versões suportadas e matriz de CI.
-- [[Cross-platform]] — Windows/macOS/Linux/iOS/Termux na 2.7.12
+- [[Cross-platform]] — Windows/macOS/Linux/iOS/Termux na 2.8.1
   publicada e o que vale em todo sistema.
 - [[Canário-e-CI]] — canário diário da API, CI Windows/macOS/Linux e
   qualidade, desenvolvimento (checkout, testes, a-Shell) e releases.

@@ -61,16 +61,15 @@ Os links também são gravados em tags próprias (FLAC:
 `QOBUZ_APP_*_URL`/`APPLE_MUSIC_*_URL`; MP3: frames `WXXX`), acompanhando
 o `COMMENT`; `--no-link-tags` (ou `no_link_tags = true`) desliga.
 
-## COMMENT com categorias (master, ainda não lançado)
+## COMMENT com categorias (desde a 2.8.0; 2.8.1 atual)
 
-Na `master` (ainda não no PyPI; a 2.7.12 traz o COMMENT destrinchado
+Na versão publicada (a 2.7.12 trazia o COMMENT destrinchado
 sem categorias), cada parte do COMMENT mora num slot de endereço
 fixo — `01 ORIGEM`, `02 QUALIDADE`, `03 FAIXA`, `04 LINKS DO
 SERVIÇO`, `05 LINKS EXTERNOS`, `06 CAPA`, `07 LETRA`, `08 NOTAS` —
 com cabeçalho de categoria só no painel (nunca gravado na tag), slot
 vazio colapsando sem placeholder e nota sua sempre na categoria 08,
 no fim. Valor novo troca só o slot dele; o `tags` retroativo força a
-ordem canônica mesmo quando a única mudança é reordenar. Também na
-master: numpy presente mas incompatível (visto no a-Shell) degrada a
+ordem canônica mesmo quando a única mudança é reordenar. Também publicado: numpy presente mas incompatível (visto no a-Shell) degrada a
 análise espectral opcional com motivo em pt-BR, sem derrubar o
 relatório nem marcar o áudio como corrompido.

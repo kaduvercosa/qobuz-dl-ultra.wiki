@@ -5,7 +5,7 @@ que já traz tudo). Depois de instalar, rode `qobuz-dl` uma vez: o
 assistente de 6 etapas abre sozinho (veja [[Configuração]] e
 [[Login-e-conta]]). `qobuz-dl doctor` mostra o que está disponível no seu
 aparelho; `qobuz-dl update --check` confere se há versão nova. Publicado
-hoje no PyPI: **2.7.12** (2026-12-22; núcleo `ultra-core` atual 0.9.4)
+hoje no PyPI: **2.8.1** (2026-12-25; núcleo `ultra-core` atual 0.10.4)
 — veja [[Estado-master-e-PyPI]].
 
 ## Windows, macOS e Linux (PyPI, recomendado)
@@ -21,7 +21,7 @@ Atualizar: `pip install -U ultra-core qobuz-dl-ultra` (o núcleo anda
 junto; no a-Shell, idem). A fatia cross-platform (orçamento de caminho
 do Windows, `dl --abrir-pasta`, `completion powershell`, Termux com
 destino padrão em `~/storage/shared/Download/Qobuz Downloads` etc.)
-está na **2.7.12 publicada** — veja [[Cross-platform]]; aparelho
+está publicada desde a 2.7.12 (2.8.1 atual) — veja [[Cross-platform]]; aparelho
 Windows/macOS/Termux real continua sendo validação manual. Também roda como `qdl` ou `python -m qobuz_dl`
 de qualquer pasta (no a-Shell, `python3 -m qobuz_dl` se `qobuz-dl` não
 estiver no `PATH`).
@@ -123,7 +123,7 @@ só com vários links, mas o iOS executa um Long Command por vez e o botão
 de parar atua entre comandos, não no meio da lista — separe em ações
 distintas para parar entre lançamentos. `--atalho-json` acrescenta um
 resumo JSON para a lógica do Atalho e só vale junto com `--atalho`.
-> **Master, ainda não lançado:** a fila vira **única e
+> **Publicado (2.8.1 atual):** a fila é **única e
 > compartilhada** entre `udl`, Qobuz e Tidal (qualquer porta aceita
 > link dos dois serviços, `qobuz-dl adicionar` confirma com o nome,
 > `retry` baixa só o que faltou e o banner cabe em 32 caracteres) —
@@ -133,7 +133,7 @@ resumo JSON para a lógica do Atalho e só vale junto com `--atalho`.
 > linha nova. Na 2.7.12 publicada vale o fluxo acima, com
 > fila por programa/perfil.
 
-Gerencie a fila com `qobuz-dl fila` / `fila adicionar|listar|nome|repetir|retry|limpar|baixar` (`retry` na master, ainda não lançado)
+Gerencie a fila com `qobuz-dl fila` / `fila adicionar|listar|nome|repetir|retry|limpar|baixar` (`retry` na publicado no PyPI (2.8.1 atual))
 (ou `python3 -m qobuz_dl.fila`, útil dentro dos Atalhos). Fluxos
 avançados (fila sob download ativo, watchdog, limites do banner):
 `docs/IOS_ATALHO.md` no repositório.
@@ -259,7 +259,7 @@ pip install -e ".[watch,covers]"   # editável com extras
 ```
 
 O modo editável roda a **master** (inclui o que ainda não foi publicado) e
-exige o núcleo compatível dela (`ultra-core>=0.9.1,<0.10`); para
+exige o núcleo compatível dela (`ultra-core>=0.10.4,<0.11`); para
 desenvolver/testar: `pip install -r requirements-dev.txt` e
 `pytest -m "not slow"` (guia em `docs/DESENVOLVIMENTO.md`). Não misture
 editável e PyPI no mesmo ambiente sem saber qual está valendo:

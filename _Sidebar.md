@@ -1,21 +1,21 @@
 ### qobuz-dl-ultra
-- [[Home]]
-- [[Instalação-por-dispositivo]]
-- [[Login-e-conta]]
-- [[Comandos]]
-- [[Home-e-terminal]]
-- [[Configuração]]
-- [[Qualidade-real]]
-- [[Inspect-COMMENT-e-links]]
-- [[Biblioteca-e-templates]]
-- [[Desempenho-e-paralelismo]]
-- [[Fila-única]]
-- [[Orquestrador-udl]]
-- [[Python-3.10-a-3.15]]
-- [[Cross-platform]]
-- [[Canário-e-CI]]
-- [[Estado-master-e-PyPI]]
-- [[Solução-de-problemas]]
+- [Home](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Home)
+- [Instalação por dispositivo](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Instala%C3%A7%C3%A3o-por-dispositivo)
+- [Login e conta](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Login-e-conta)
+- [Comandos](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Comandos)
+- [Home e terminal](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Home-e-terminal)
+- [Configuração](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Configura%C3%A7%C3%A3o)
+- [Qualidade real](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Qualidade-real)
+- [Inspect COMMENT e links](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Inspect-COMMENT-e-links)
+- [Biblioteca e templates](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Biblioteca-e-templates)
+- [Desempenho e paralelismo](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Desempenho-e-paralelismo)
+- [Fila única](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Fila-%C3%BAnica)
+- [Orquestrador udl](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Orquestrador-udl)
+- [Python 3.10 a 3.15](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Python-3.10-a-3.15)
+- [Cross platform](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Cross-platform)
+- [Canário e CI](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Can%C3%A1rio-e-CI)
+- [Estado master e PyPI](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Estado-master-e-PyPI)
+- [Solução de problemas](https://github.com/kaduvercosa/qobuz-dl-ultra/wiki/Solu%C3%A7%C3%A3o-de-problemas)
 
 **Links**
 

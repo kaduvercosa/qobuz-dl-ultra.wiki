@@ -1,9 +1,9 @@
 # Fila única compartilhada
 
-> **Estado: `master`, ainda não lançado** (conferido em 2026-12-24).
-> Quem instala do PyPI recebe a **2.7.12**, com a fila anterior por
-> programa/perfil; a fila única abaixo só chega na próxima versão
-> publicada. Detalhe no repositório: `docs/IOS_ATALHO.md`.
+> **Estado: publicado no PyPI** — fila única desde a 2.8.0; 2.8.1 atual (2026-12-25).
+> Quem instala do PyPI recebe a **2.8.1**, já com a fila única
+> abaixo e o progresso escalonado do Atalho. Detalhe no
+> repositório: `docs/IOS_ATALHO.md`.
 
 Uma fila só para `udl`, Qobuz e Tidal. Adicionar, listar, repetir,
 retry, limpar, remover e baixar enxergam exatamente os mesmos itens,
